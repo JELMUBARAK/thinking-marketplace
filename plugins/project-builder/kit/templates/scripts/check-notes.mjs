@@ -42,13 +42,13 @@ function planUnits(plan, specFiles, problems) {
   for (const line of section(plan, "Units") ?? []) {
     const row = cells(line);
     if (!row || isDivider(row) || row[0] === "#") continue;
-    const [id, nameCell] = row;
-    const name = (nameCell ?? "").replaceAll("`", "");
+    const [id] = row;
     const status = row.at(-1) ?? "";
     units.push({ id, status });
     if (!STATUSES.includes(status)) problems.push(`${PLAN}: unit ${id} has the unknown status "${status}"`);
-    if (NEEDS_SPEC.includes(status) && !specFiles.includes(`${id}-${name}.md`)) {
-      problems.push(`${PLAN}: unit ${id} is "${status}" but context/specs/${id}-${name}.md is missing`);
+    // By number only: the Unit cell may be a display name rather than the file's slug.
+    if (NEEDS_SPEC.includes(status) && !specFiles.some((file) => file.startsWith(`${id}-`) && file.endsWith(".md"))) {
+      problems.push(`${PLAN}: unit ${id} is "${status}" but context/specs/${id}-*.md is missing`);
     }
   }
   if (units.length === 0) problems.push(`${PLAN}: no unit rows found under "## Units"`);
@@ -78,7 +78,8 @@ function checkResume(tracker, units, problems) {
   }
   const next = parts[1]
     .split(/\n\s*\n/)[0]
-    // Dates and clock times are not unit ids; both ends of a range such as 09c-09h are.
+    // Dates and clock times are not unit ids; a branch such as feat/03-name and both ends of 09c-09h are.
+    .replace(/\bfeat\/(\d{2}[a-z]?)-[\w-]+/g, " $1 ")
     .replace(/\d{4}-\d{2}-\d{2}|\b\d{1,2}:\d{2}\b/g, " ")
     .replace(/\b(\d{2}[a-z]?)-(?=\d{2}[a-z]?\b)/g, "$1 ");
   for (const { id, status } of units) {
