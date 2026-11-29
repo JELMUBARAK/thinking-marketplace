@@ -26,7 +26,8 @@
  function outflow(l){return K*(+sLeak.value)*l;}
  function ratio(){return inflow()/(K*(+sLeak.value));}
  function target(){return Math.min(1,ratio());}
- function atRest(){return Math.abs(level-target())<0.01;}
+ // An overflowing bucket is settled only once it is full: just short of full it is still rising, not steady.
+ function atRest(){return ratio()>1?level>=0.999:Math.abs(level-target())<0.01;}
  function rect(x,y,w,h,fill,stroke){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="var('+fill+')" stroke="var('+stroke+')" stroke-width="1.5"/>';}
  function line(x1,y1,x2,y2,w,c,dash){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var('+c+')" stroke-width="'+w+'"'+(dash?' stroke-dasharray="5 4"':'')+'/>';}
  function text(x,y,c,t,a){return '<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="12" fill="var('+c+')">'+t+'</text>';}

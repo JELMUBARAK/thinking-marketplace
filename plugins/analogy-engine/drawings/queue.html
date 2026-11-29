@@ -29,13 +29,13 @@
   return ((t^(t>>>14))>>>0)/4294967296;
  }
  function gap(s){return -Math.log(1-random(s))*60/+sArr.value;}
- function fresh(){var s={seed:162,time:0,waiting:0,left:0,next:0};s.next=gap(s);return s;}
+ function fresh(){var s={seed:162,time:0,waiting:0,left:0,took:0,next:0};s.next=gap(s);return s;}
  function tick(s){
   s.time+=DT;
   s.next-=DT;
   while(s.next<=0){s.waiting++;s.next+=gap(s);}
   if(s.left>0)s.left=Math.max(0,s.left-DT);
-  if(s.left===0&&s.waiting>0){s.waiting--;s.left=60/+sSrv.value;}
+  if(s.left===0&&s.waiting>0){s.waiting--;s.took=60/+sSrv.value;s.left=s.took;}
  }
  function simulate(seconds){
   var s=fresh(),i,n=Math.round(seconds/DT);
@@ -60,7 +60,7 @@
   s+=text(deskX+8,deskY+36,'--node-text',m.left>0?'serving':'free');
   if(m.left>0){
    s+=person(deskX+deskW-18,deskY+24,'--node-line');
-   s+=line(deskX+8,deskY+48,deskX+8+(deskW-16)*(1-m.left/(60/+sSrv.value)),deskY+48,4,'--node-line');
+   s+=line(deskX+8,deskY+48,deskX+8+(deskW-16)*(1-m.left/m.took),deskY+48,4,'--node-line');
   }
   for(i=0;i<shown;i++){
    var col=i%per,row=Math.floor(i/per);
