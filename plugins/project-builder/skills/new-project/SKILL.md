@@ -32,7 +32,7 @@ Do one step per turn. Do the step's work, write its file, then end your turn at 
 - **Feedback** means revise, then show the same gate again.
 - **A question** means answer it and stay at the gate.
 
-After each approved gate, set `Resume here` in `context/progress-tracker.md` to `Step N approved; next: Step N+1 <name>`. A new session can then pick up exactly there.
+After each approved gate, set `Resume here` in `context/progress-tracker.md` to `Step N approved. **Next:** Step N+1 <name>`. A new session can then pick up exactly there.
 
 ## Step notes
 

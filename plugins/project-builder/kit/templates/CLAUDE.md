@@ -27,3 +27,4 @@ Background, read when you need to know why something was decided: `context/_plan
 - If implementation changes the architecture, scope or standards, update the relevant context file
   before continuing.
 - Before calling a unit done, run the verify command from `architecture.md`.
+- At every unit close, add its lapses to `context/lapses.md` and run `node scripts/check-notes.mjs`.

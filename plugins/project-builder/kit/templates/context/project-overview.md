@@ -40,6 +40,10 @@ the command → result.]
 
 - [What you are explicitly NOT building. Be detailed. This stops the agent adding things.]
 
+## Learning from use
+
+[What it learns from use, from what signal, and who approves a change. "Nothing" is a valid answer.]
+
 ## Success Criteria
 
 1. [A specific condition you can check, e.g. "A signed-in user can create and open a project"]

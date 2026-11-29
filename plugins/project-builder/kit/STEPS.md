@@ -1,7 +1,7 @@
 # Project Build Steps
 
-**Version:** 1.3.1
-**Status:** APPROVED by the user on 2026-11-22 (v1.0–v1.3) and 2026-11-26 (v1.3.1).
+**Version:** 1.4
+**Status:** APPROVED by the user on 2026-11-22 (v1.0–v1.3), 2026-11-26 (v1.3.1) and 2026-11-29 (v1.4).
 
 This is the standard procedure for building any project: a web app, a Claude skill or plugin, an AI pipeline or research project, or a Python tool.
 Claude follows these steps **in order and word for word**. It does not skip, merge or reorder steps.
@@ -32,6 +32,7 @@ Silence, "looks interesting" or a question is **not** approval.
 - Copy from project-kit into the project:
   - `templates/CLAUDE.md` → project root (rename to `AGENTS.md` if the agent or framework uses that name)
   - `templates/context/` → `context/`
+  - `templates/scripts/check-notes.mjs` → `scripts/` (the notes check; it needs Node, whatever the project type)
   - `STEPS.md`, `prompts/generate-files.md` and `types/<type>.md` (each type used) → `context/kit/`.
     This pins the project to this version of the standard, so it never depends on the kit changing later.
 - Fill in the project name, type and STEPS version at the top of `CLAUDE.md`.
@@ -50,6 +51,7 @@ Silence, "looks interesting" or a question is **not** approval.
 ### Step 2: `context/project-overview.md`
 - Fill it from the planning notes using the template and the type add-on.
 - Goals must be measurable. Success criteria must be checkable ("a user can X"), not "works well".
+- Record under "Learning from use" what the product learns from use and who approves a change.
 - **GATE**
 
 ### Step 3: `context/architecture.md`
@@ -106,6 +108,10 @@ Build **exactly** what the spec says. Nothing more, nothing less, and no "while 
 **9e. Close.**
 - Mark the unit Complete in the tracker and update Resume here.
 - Update any context file the unit changed.
+- Add this unit's lapses (mistakes made while building it) to `context/lapses.md`, each with the strongest fix
+  that fits: a script, then a test, then a hook, and only last a written rule. A unit with none gets a `none` row.
+- Run `node scripts/check-notes.mjs`, fix what it reports, and tell the user the lapse counts. If the count has not
+  fallen over three units, say so plainly.
 - Commit on the unit's own branch `feat/NN-unit-name`. **Push or merge only when the user asks.**
 
 ### Step 10: When something is wrong or Claude is stuck
@@ -145,6 +151,9 @@ Claude reads `CLAUDE.md`, then all the context files, then the tracker's **Resum
 - UI projects: visual language, component library, layout.
 - Projects without a UI: the exact output format.
 
+**Learning**
+- What does it learn from use, and who approves a change? ("Nothing" is a valid answer.)
+
 **Process**
 - What are the major features, broken into buildable units?
 - In what order?
@@ -154,6 +163,9 @@ Claude reads `CLAUDE.md`, then all the context files, then the tracker's **Resum
 - Budget per run, time limits, and where secrets live.
 
 ## Change log
+- 1.4 (2026-11-29): the build learns from its mistakes: a lapse log (`context/lapses.md`) and a notes check
+  (`scripts/check-notes.mjs`), both set up at Step 0 and used at every unit close (9e). New Readiness item and
+  overview section: what the product learns from use, and who approves a change.
 - 1.3.1 (2026-11-26): prompts/generate-files.md: the type add-on path is `context/kit/<type>.md`, where Step 0
   puts it (was `types/<type>.md`). No steps, gates or prompt behaviour changed.
 - 1.3 (2026-11-22): python-tool add-on: install packages only into a project `.venv`, never globally.

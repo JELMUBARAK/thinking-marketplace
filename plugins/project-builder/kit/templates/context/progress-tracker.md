@@ -4,8 +4,10 @@ Update this file after every meaningful implementation change.
 
 ## Resume here
 
-[One or two lines: exactly where we stopped and the next action. Example: "Unit 03 spec approved;
-next: implement it on feat/03-sidebar."]
+[One or two lines: exactly where we stopped, then one line starting with Next, as below. Keep it under 1,200 characters.
+Example: "Unit 03 spec approved."]
+
+**Next:** [the next action, for example: implement it on feat/03-sidebar]
 
 ## Current Phase
 
