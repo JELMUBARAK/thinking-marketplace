@@ -1,3 +1,7 @@
 {
-  "chain-of-people.html": ["chain of people", "line of office clerks", "office clerks"]
+  "chain-of-people.html": ["chain of people", "line of office clerks", "office clerks"],
+  "leaky-bucket.html": ["leaky bucket", "bucket with a leak"],
+  "thermostat.html": ["thermostat"],
+  "queue.html": ["queue"],
+  "random-tokens.html": ["random sharing of tokens", "sharing of tokens"]
 }

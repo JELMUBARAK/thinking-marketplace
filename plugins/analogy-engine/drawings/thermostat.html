@@ -1,0 +1,122 @@
+<div id="th">
+<svg id="th-svg" style="display:block" role="img" aria-label="A room with a heater switched by a thermostat, and the room temperature over time">
+<g id="th-g"></g></svg>
+<div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)">
+<label for="th-set" style="white-space:nowrap;min-width:60px">Set point</label>
+<input type="range" id="th-set" min="16" max="24" step="1" value="20" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
+<strong id="th-set-out" style="color:var(--text);min-width:32px">20°</strong></div>
+<div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)">
+<label for="th-delay" style="white-space:nowrap;min-width:60px">Delay</label>
+<input type="range" id="th-delay" min="0" max="4" step="1" value="2" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
+<strong id="th-delay-out" style="color:var(--text);min-width:32px">2 s</strong></div>
+<button type="button" id="th-play" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer">Play</button>
+<p id="th-read" aria-live="polite" style="font-size:13px;color:var(--muted);margin:4px 0 0"></p>
+</div>
+<script>
+(function(){
+ // Drawn at real size: one SVG unit is one CSS pixel. Wide: room beside the trace; narrow: trace below it.
+ // The room cools toward 12 degrees outside. The heater switches half a degree each side of the set point,
+ // and its heat arrives only after the delay.
+ var WIDE_MIN=560,DT=0.1,OUTSIDE=12,COOL=0.08,HEAT=1.6,KEEP=200,LOW=10,HIGH=28,root=document.getElementById('th'),
+  svg=document.getElementById('th-svg'),g=document.getElementById('th-g'),sSet=document.getElementById('th-set'),
+  sDelay=document.getElementById('th-delay'),btn=document.getElementById('th-play'),m=null,owed=0,lastW=-1,
+  playing=false,visible=true,raf=0,last=0,
+  reduce=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+ function still(){return !!(reduce&&reduce.matches);}
+ function fresh(set){return {temp:set,on:false,queue:[],warm:false,trace:[]};}
+ function tick(s,set,delay){
+  if(s.temp<set-0.5)s.on=true;else if(s.temp>set+0.5)s.on=false;
+  var lag=Math.round(delay/DT);
+  s.queue.push(s.on);
+  while(s.queue.length>lag+1)s.queue.shift();
+  s.warm=s.queue.length>lag?s.queue[0]:false;
+  s.temp+=(-COOL*(s.temp-OUTSIDE)+(s.warm?HEAT:0))*DT;
+  s.trace.push(s.temp);if(s.trace.length>KEEP)s.trace.shift();
+ }
+ function simulate(seconds){
+  var s=fresh(+sSet.value),i,n=Math.round(seconds/DT);
+  for(i=0;i<n;i++)tick(s,+sSet.value,+sDelay.value);
+  return s;
+ }
+ function rect(x,y,w,h,fill,stroke){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="var('+fill+')" stroke="var('+stroke+')" stroke-width="1.5"/>';}
+ function line(x1,y1,x2,y2,w,c,dash){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var('+c+')" stroke-width="'+w+'"'+(dash?' stroke-dasharray="5 4"':'')+'/>';}
+ function text(x,y,c,t,a){return '<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="12" fill="var('+c+')">'+t+'</text>';}
+ function room(x0){
+  var s=text(x0,14,'--muted','Room, '+OUTSIDE+'° outside');
+  s+=rect(x0,24,200,150,'--card','--muted');
+  s+=rect(x0+14,120,64,40,m.warm?'--bad':'--card',m.warm?'--bad-line':'--muted');
+  for(var i=0;i<4;i++)s+=line(x0+26+i*14,128,x0+26+i*14,152,3,m.warm?'--bad-line':'--muted');
+  s+=text(x0+14,190,'--text',m.warm?'Heater: on':'Heater: off');
+  s+=rect(x0+118,56,66,40,'--node','--node-line');
+  s+='<text x="'+(x0+151)+'" y="81" text-anchor="middle" font-size="14" font-weight="600" fill="var(--node-text)">'+m.temp.toFixed(1)+'°</text>';
+  s+=text(x0+151,46,'--muted','Thermostat','middle');
+  s+=text(x0,208,'--muted','Set '+sSet.value+'°, delay '+sDelay.value+' s');
+  return s;
+ }
+ function trace(x0,y0,w,h){
+  var pts='',i,y=function(v){return y0+h-(Math.max(LOW,Math.min(HIGH,v))-LOW)/(HIGH-LOW)*h;};
+  var s=text(x0,y0-8,'--muted','Temperature, last 20 seconds');
+  s+=rect(x0,y0,w,h,'--card','--muted');
+  s+=line(x0,y(+sSet.value),x0+w,y(+sSet.value),1.5,'--base-line',true);
+  for(i=0;i<m.trace.length;i++)pts+=(i?'L':'M')+(x0+w*(i+KEEP-m.trace.length)/(KEEP-1)).toFixed(1)+' '+y(m.trace[i]).toFixed(1);
+  s+='<path d="'+pts+'" fill="none" stroke="var(--node-line)" stroke-width="2"/>';
+  return s+text(x0,y0+h+18,'--base-line','Dashed: set point '+sSet.value+'°');
+ }
+ function draw(){
+  var W=root.clientWidth||594,s,H;
+  lastW=W;
+  if(W>=WIDE_MIN){s=room(4)+trace(222,24,W-230,150);H=216;}
+  else{s=room(Math.max(4,(W-200)/2))+trace(4,246,W-8,130);H=400;}
+  svg.setAttribute('width',W);svg.setAttribute('height',H);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.setAttribute('data-layout',W>=WIDE_MIN?'wide':'narrow');
+  g.innerHTML=s;
+  document.getElementById('th-set-out').textContent=sSet.value+'°';
+  document.getElementById('th-delay-out').textContent=sDelay.value+' s';
+  sSet.setAttribute('aria-valuetext',sSet.value+' degrees');
+  sDelay.setAttribute('aria-valuetext',sDelay.value+(sDelay.value==='1'?' second':' seconds'));
+ }
+ // What these settings do once settled, so the line does not depend on where the playing run happens to be.
+ function say(){
+  var s=simulate(60),tail=s.trace.slice(-KEEP),low=Math.min.apply(null,tail),high=Math.max.apply(null,tail);
+  var said=high-low<1.6
+   ?'Stays close to '+sSet.value+'°: the heater can correct almost at once.'
+   :'Swings between '+low.toFixed(1)+'° and '+high.toFixed(1)+'°: the delay makes it overshoot.';
+  var el=document.getElementById('th-read');
+  if(el.textContent!==said)el.textContent=said;
+ }
+ function advance(dt){
+  owed+=dt;
+  while(owed>=DT){owed-=DT;tick(m,+sSet.value,+sDelay.value);}
+ }
+ function running(){return playing&&visible&&!document.hidden;}
+ function frame(now){
+  raf=0;
+  if(!running())return;
+  var dt=last?Math.min((now-last)/1000,0.1):0;
+  last=now;advance(dt);draw();
+  raf=requestAnimationFrame(frame);
+ }
+ function sync(){
+  if(running()){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
+  else if(raf){cancelAnimationFrame(raf);raf=0;}
+  root.setAttribute('data-running',running()?'yes':'no');
+ }
+ function label(){
+  btn.textContent=still()?'Show result':playing?'Pause':'Play';
+ }
+ // Paused: show what the new settings settle into. Playing: the run carries on with them.
+ function moved(){if(!playing)m=simulate(40);draw();say();}
+ btn.addEventListener('click',function(){
+  if(still())m=simulate(60);else playing=!playing;
+  label();sync();draw();say();
+ });
+ sSet.addEventListener('input',moved);sDelay.addEventListener('input',moved);
+ if(reduce&&reduce.addEventListener)reduce.addEventListener('change',function(){if(still())playing=false;label();sync();draw();});
+ if(window.IntersectionObserver)new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting;sync();}).observe(root);
+ document.addEventListener('visibilitychange',sync);
+ m=simulate(40);
+ label();sync();draw();say();
+ if(window.ResizeObserver)new ResizeObserver(function(){if(root.clientWidth!==lastW)draw();}).observe(root);
+})();
+</script>

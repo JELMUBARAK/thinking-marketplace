@@ -1,0 +1,121 @@
+<div id="lb">
+<svg id="lb-svg" style="display:block" role="img" aria-label="A bucket filled by a tap and drained by a leak, with its water level over time">
+<g id="lb-g"></g></svg>
+<div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)">
+<label for="lb-in" style="white-space:nowrap;min-width:72px">Water in</label>
+<input type="range" id="lb-in" min="0" max="10" step="1" value="6" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
+<strong id="lb-in-out" style="color:var(--text);min-width:20px">6</strong></div>
+<div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)">
+<label for="lb-leak" style="white-space:nowrap;min-width:72px">Leak size</label>
+<input type="range" id="lb-leak" min="1" max="10" step="1" value="4" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
+<strong id="lb-leak-out" style="color:var(--text);min-width:20px">4</strong></div>
+<button type="button" id="lb-play" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer">Play</button>
+<p id="lb-read" aria-live="polite" style="font-size:13px;color:var(--muted);margin:4px 0 0"></p>
+</div>
+<script>
+(function(){
+ // Drawn at real size: one SVG unit is one CSS pixel. Wide: bucket beside the trace; narrow: trace below it.
+ // The level (0 to 1) changes by what comes in minus what leaks out; a fuller bucket leaks faster.
+ var WIDE_MIN=560,CAP=30,K=2.5,KEEP=100,GAP=0.2,root=document.getElementById('lb'),svg=document.getElementById('lb-svg'),
+  g=document.getElementById('lb-g'),sIn=document.getElementById('lb-in'),sLeak=document.getElementById('lb-leak'),
+  btn=document.getElementById('lb-play'),level=0,flowed=0,history=[],sinceSample=0,wasSteady=true,lastW=-1,
+  playing=false,visible=true,raf=0,last=0,
+  reduce=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+ function still(){return !!(reduce&&reduce.matches);}
+ function inflow(){return +sIn.value;}
+ function outflow(l){return K*(+sLeak.value)*l;}
+ function ratio(){return inflow()/(K*(+sLeak.value));}
+ function target(){return Math.min(1,ratio());}
+ function atRest(){return Math.abs(level-target())<0.01;}
+ function rect(x,y,w,h,fill,stroke){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="var('+fill+')" stroke="var('+stroke+')" stroke-width="1.5"/>';}
+ function line(x1,y1,x2,y2,w,c,dash){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var('+c+')" stroke-width="'+w+'"'+(dash?' stroke-dasharray="5 4"':'')+'/>';}
+ function text(x,y,c,t,a){return '<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="12" fill="var('+c+')">'+t+'</text>';}
+ // Water on the move: dashes that run downwards, so flow shows even while the level holds still.
+ function stream(x,y1,y2,w){return '<line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'" stroke="var(--node-line)" stroke-width="'+w+'" stroke-dasharray="7 3" stroke-dashoffset="'+(-(flowed*40)%10).toFixed(1)+'"/>';}
+ function bucket(x0){
+  var x=x0+30,y=50,w=140,h=150,fill=level*h,out=outflow(level),s='';
+  s+=text(x0,14,'--text','In: '+inflow()+' each second');
+  if(inflow()>0)s+=stream(x+36,20,y-4,2+inflow());
+  s+=rect(x+1,y+h-fill,w-2,Math.max(0,fill),'--node','--node-line');
+  s+='<path d="M'+x+' '+y+'V'+(y+h)+'H'+(x+w)+'V'+y+'" fill="none" stroke="var(--muted)" stroke-width="2"/>';
+  if(out>0.05)s+=stream(x+w*0.7,y+h+3,y+h+28,Math.min(12,1+out/2));
+  s+=rect(x+w*0.7-8,y+h-2,16,5,'--card','--muted');
+  if(ratio()>1&&level>=0.999)s+=line(x+w+3,y+4,x+w+16,y+40,4,'--bad-line');
+  s+=text(x0,y+h+46,'--text','Out: '+out.toFixed(1)+' each second');
+  s+=text(x+w/2,y+h-12,'--text',Math.round(level*100)+'% full','middle');
+  return s;
+ }
+ function trace(x0,y0,w,h){
+  var pts='',i,sy=y0+h-target()*h,s=text(x0,y0-6,'--muted','Level over the last 20 seconds');
+  s+=rect(x0,y0,w,h,'--card','--muted');
+  s+=line(x0,sy,x0+w,sy,1.5,'--base-line',true);
+  for(i=0;i<history.length;i++)pts+=(i?'L':'M')+(x0+w*(i+KEEP-history.length)/(KEEP-1)).toFixed(1)+' '+(y0+h-history[i]*h).toFixed(1);
+  s+='<path d="'+pts+'" fill="none" stroke="var(--node-line)" stroke-width="2"/>';
+  return s+text(x0,y0+h+18,'--base-line','Dashed: steady level, '+Math.round(target()*100)+'%');
+ }
+ function draw(){
+  var W=root.clientWidth||594,s,H;
+  lastW=W;
+  if(W>=WIDE_MIN){s=bucket(4)+trace(240,38,W-248,160);H=256;}
+  else{s=bucket(Math.max(4,(W-200)/2))+trace(4,282,W-8,100);H=412;}
+  svg.setAttribute('width',W);svg.setAttribute('height',H);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.setAttribute('data-layout',W>=WIDE_MIN?'wide':'narrow');
+  g.innerHTML=s;
+  document.getElementById('lb-in-out').textContent=sIn.value;
+  document.getElementById('lb-leak-out').textContent=sLeak.value;
+  sIn.setAttribute('aria-valuetext',sIn.value+' each second');
+ }
+ // The result line changes on a slider move, a button press or on settling, never on each frame.
+ function say(){
+  var said;
+  if(ratio()>1&&level>=0.999)said='Overflowing: more comes in than the leak can let out at the top.';
+  else if(atRest())said='Steady at '+Math.round(level*100)+'%: as much leaks out as comes in.';
+  else said='Level '+(level<target()?'rising':'falling')+': '+inflow()+' in, '+outflow(level).toFixed(1)+' out each second.';
+  var el=document.getElementById('lb-read');
+  if(el.textContent!==said)el.textContent=said;
+ }
+ function step(dt){
+  level=Math.max(0,Math.min(1,level+(inflow()-outflow(level))*dt/CAP));
+  sinceSample+=dt;
+  while(sinceSample>=GAP){sinceSample-=GAP;history.push(level);if(history.length>KEEP)history.shift();}
+ }
+ function advance(dt){
+  step(dt);
+  flowed+=dt;
+  var rest=atRest();
+  if(rest&&!wasSteady)say();
+  wasSteady=rest;
+ }
+ function settle(){for(var i=0;i<600&&!atRest();i++)step(0.1);wasSteady=true;}
+ function running(){return playing&&visible&&!document.hidden;}
+ function frame(now){
+  raf=0;
+  if(!running())return;
+  var dt=last?Math.min((now-last)/1000,0.1):0;
+  last=now;advance(dt);draw();
+  raf=requestAnimationFrame(frame);
+ }
+ function sync(){
+  if(running()){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
+  else if(raf){cancelAnimationFrame(raf);raf=0;}
+  root.setAttribute('data-running',running()?'yes':'no');
+ }
+ function label(){
+  btn.textContent=still()?'Show result':playing?'Pause':'Play';
+ }
+ function moved(){wasSteady=atRest();draw();say();}
+ btn.addEventListener('click',function(){
+  if(still())settle();else playing=!playing;
+  label();sync();draw();say();
+ });
+ sIn.addEventListener('input',moved);sLeak.addEventListener('input',moved);
+ if(reduce&&reduce.addEventListener)reduce.addEventListener('change',function(){if(still())playing=false;label();sync();draw();});
+ if(window.IntersectionObserver)new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting;sync();}).observe(root);
+ document.addEventListener('visibilitychange',sync);
+ level=target();
+ for(var i=0;i<KEEP;i++)history.push(level);
+ label();sync();draw();say();
+ if(window.ResizeObserver)new ResizeObserver(function(){if(root.clientWidth!==lastW)draw();}).observe(root);
+})();
+</script>
