@@ -55,6 +55,7 @@ Fill in `_spec-template.md` as `context/specs/NN-unit-name.md`, using the unit's
 - Mark the status `complete`.
 - In the tracker, update Completed, `Resume here` and Session Notes (date, results, anything learned).
 - Update every context file the unit changed.
+- If the project's STEPS.md asks for a lapse log (1.4 and later): add the unit's lapses, run `node scripts/check-notes.mjs` and report the counts.
 - Commit on the branch with the message `Unit NN: <name>`. Push or merge only when the user asks.
 - Offer the next unit.
 

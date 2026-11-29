@@ -67,4 +67,5 @@ Update the relevant context file whenever implementation changes:
 3. Every item in the spec's "Verify when done" list is checked.
 4. No invariant in `architecture.md` was broken.
 5. `progress-tracker.md` shows the completed work and an updated **Resume here** line.
-6. The user has approved at the unit's final GATE.
+6. The unit's lapses are in `context/lapses.md` and `node scripts/check-notes.mjs` passes.
+7. The user has approved at the unit's final GATE.
