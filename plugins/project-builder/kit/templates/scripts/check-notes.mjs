@@ -44,7 +44,8 @@ function planUnits(plan, specFiles, problems) {
     if (!row || isDivider(row) || row[0] === "#") continue;
     const [id] = row;
     const status = row.at(-1) ?? "";
-    units.push({ id, status });
+    const depends = (row.at(-2) ?? "").match(/\b\d{2}[a-z]?\b/g) ?? [];
+    units.push({ id, status, depends });
     if (!STATUSES.includes(status)) problems.push(`${PLAN}: unit ${id} has the unknown status "${status}"`);
     // By number only: the Unit cell may be a display name rather than the file's slug.
     if (NEEDS_SPEC.includes(status) && !specFiles.some((file) => file.startsWith(`${id}-`) && file.endsWith(".md"))) {
@@ -57,6 +58,41 @@ function planUnits(plan, specFiles, problems) {
     problems.push(`${PLAN}: more than one unit is in progress or verifying (${active.map((u) => u.id).join(", ")})`);
   }
   return units;
+}
+
+/** The id on its own: not part of a price, a date, a version or a longer id. */
+const unitPattern = (id) => new RegExp(`(?<![\\w.$-])${id}(?![\\w-]|\\.\\d)`);
+
+/** Dates and clock times are not unit ids; a branch such as feat/03-name names its unit. */
+const withoutNoise = (text) =>
+  text.replace(/\d{4}-\d{2}-\d{2}|\b\d{1,2}:\d{2}\b/g, " ").replace(/\bfeat\/(\d{2}[a-z]?)-[\w-]+/g, " $1 ");
+
+/** Next Up names every unfinished unit by number, in an order that respects the plan's dependencies. */
+function checkNextUp(tracker, units, problems) {
+  const lines = section(tracker, "Next Up");
+  if (!lines) {
+    problems.push(`${TRACKER}: the "## Next Up" section is missing`);
+    return;
+  }
+  const text = withoutNoise(lines.join("\n"));
+  const places = new Map(units.map(({ id }) => [id, text.search(unitPattern(id))]));
+  const open = new Set(units.filter((unit) => unit.status !== "complete").map((unit) => unit.id));
+  for (const { id, depends } of units) {
+    const place = places.get(id);
+    if (!open.has(id)) {
+      if (place >= 0) problems.push(`${TRACKER}: Next Up lists unit ${id}, which the build plan marks complete`);
+      continue;
+    }
+    if (place < 0) {
+      problems.push(`${TRACKER}: Next Up leaves out unit ${id} (name each unit; no ranges)`);
+      continue;
+    }
+    for (const needed of depends) {
+      if (open.has(needed) && places.get(needed) > place) {
+        problems.push(`${TRACKER}: Next Up lists unit ${id} before ${needed}, which it depends on`);
+      }
+    }
+  }
 }
 
 function checkResume(tracker, units, problems) {
@@ -76,15 +112,10 @@ function checkResume(tracker, units, problems) {
     problems.push(`${TRACKER}: Resume here needs exactly one **Next:**, found ${parts.length - 1}`);
     return;
   }
-  const next = parts[1]
-    .split(/\n\s*\n/)[0]
-    // Dates and clock times are not unit ids; a branch such as feat/03-name and both ends of 09c-09h are.
-    .replace(/\bfeat\/(\d{2}[a-z]?)-[\w-]+/g, " $1 ")
-    .replace(/\d{4}-\d{2}-\d{2}|\b\d{1,2}:\d{2}\b/g, " ")
-    .replace(/\b(\d{2}[a-z]?)-(?=\d{2}[a-z]?\b)/g, "$1 ");
+  // Both ends of a range such as 09c-09h are units.
+  const next = withoutNoise(parts[1].split(/\n\s*\n/)[0]).replace(/\b(\d{2}[a-z]?)-(?=\d{2}[a-z]?\b)/g, "$1 ");
   for (const { id, status } of units) {
-    // The id on its own: not part of a price, a date, a version or a longer id.
-    if (status === "complete" && new RegExp(`(?<![\\w.$-])${id}(?![\\w-]|\\.\\d)`).test(next)) {
+    if (status === "complete" && unitPattern(id).test(next)) {
       problems.push(`${TRACKER}: **Next:** names unit ${id}, which the build plan marks complete`);
     }
   }
@@ -151,6 +182,7 @@ export function checkNotes({ tracker, plan, lapses, specFiles }) {
   const problems = [];
   const units = planUnits(plan, specFiles, problems);
   checkResume(tracker, units, problems);
+  checkNextUp(tracker, units, problems);
   const rows = lapseRows(lapses, problems);
   return { problems, summary: summaryLines(measure(rows)) };
 }

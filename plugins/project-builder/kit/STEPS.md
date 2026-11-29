@@ -1,7 +1,7 @@
 # Project Build Steps
 
-**Version:** 1.4
-**Status:** APPROVED by the user on 2026-11-22 (v1.0–v1.3), 2026-11-26 (v1.3.1) and 2026-11-29 (v1.4).
+**Version:** 1.5
+**Status:** APPROVED by the user on 2026-11-22 (v1.0–v1.3), 2026-11-26 (v1.3.1) and 2026-11-29 (v1.4, v1.5).
 
 This is the standard procedure for building any project: a web app, a Claude skill or plugin, an AI pipeline or research project, or a Python tool.
 Claude follows these steps **in order and word for word**. It does not skip, merge or reorder steps.
@@ -85,6 +85,8 @@ Silence, "looks interesting" or a question is **not** approval.
   5. install packages only in the unit that first needs them
 - Check each unit: does everything it depends on exist in an earlier unit? Are two neighbouring units always
   done together? If so, merge them.
+- List every unit by number under **Next Up** in the tracker, in the order it will be built. Keep that list current
+  whenever units are added, moved or finished.
 - **GATE.** **No code is written before this gate is passed.**
 
 ---
@@ -106,7 +108,7 @@ Build **exactly** what the spec says. Nothing more, nothing less, and no "while 
 **9d. User check.** **GATE.** The user tries it and confirms.
 
 **9e. Close.**
-- Mark the unit Complete in the tracker and update Resume here.
+- Mark the unit Complete in the tracker, update Resume here and take the unit off Next Up.
 - Update any context file the unit changed.
 - Add this unit's lapses (mistakes made while building it) to `context/lapses.md`, each with the strongest fix
   that fits: a script, then a test, then a hook, and only last a written rule. A unit with none gets a `none` row.
@@ -163,6 +165,8 @@ Claude reads `CLAUDE.md`, then all the context files, then the tracker's **Resum
 - Budget per run, time limits, and where secrets live.
 
 ## Change log
+- 1.5 (2026-11-29): the notes check also holds the tracker's Next Up list to the build plan: every unfinished unit,
+  no finished one, none before a unit it depends on. Set up at Step 8 and kept current at 9e.
 - 1.4 (2026-11-29): the build learns from its mistakes: a lapse log (`context/lapses.md`) and a notes check
   (`scripts/check-notes.mjs`), both set up at Step 0 and used at every unit close (9e). New Readiness item and
   overview section: what the product learns from use, and who approves a change.

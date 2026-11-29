@@ -27,7 +27,7 @@ Example: "Unit 03 spec approved."]
 
 ## Next Up
 
-- [Next unit from the build plan]
+- [Every unfinished unit by number, in build order: 01, 02, 03]
 
 ## Open Questions
 
