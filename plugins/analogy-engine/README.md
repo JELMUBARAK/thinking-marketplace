@@ -18,7 +18,20 @@ claude plugin install analogy-engine@thinking-tools
 
 Files go to `analogy-runs/` in the folder you started Claude in. Open `<concept>.card.html` for the learner card: the analogy, how it lines up, and where it breaks, with no scores. To redraw a card from a record: `python scripts/render_card.py <folder> <concept>`.
 
-Machines with an interactive drawing are listed in `drawings/index.json` (so far: chain of people). Add a drawing as an HTML fragment in `drawings/` and list the machine-name fragments it serves. About 3 agent calls and $0.80 per concept.
+Machines with a live scene are listed in `drawings/index.json` (chain of people, leaky bucket, thermostat, queue, random sharing of tokens). Add one as an HTML fragment in `drawings/` and list the machine-name fragments it serves; see Scenes below. About 3 agent calls and $0.80 per concept.
+
+## Scenes
+
+A scene is one HTML fragment with one root `<div id="prefix">`, an SVG, controls, one result line and exactly one `<script>` with no attributes. Rules:
+
+- Drawn at real size: the `viewBox` is the width the drawing gets, redrawn on resize; wide layout from 560px, narrow below. No text under 12px and none outside its shape from 300px to 600px.
+- Controls are HTML: sliders 44px tall with a label and value, a Play / Pause button at least 44x88px whose label says the state (no `aria-pressed`: a screen reader would say "Pause, pressed"). Sliders use the card's `--node-line` as accent colour, and give `aria-valuetext` where the value has a unit.
+- The result line is `aria-live="polite"` and changes on a slider move, a button press or on settling, never on each frame.
+- Only the card's colour tokens; `--back` for lines only.
+- No `fetch`, `XMLHttpRequest`, `eval`, `new Function`, `setInterval`, `import`, inline handlers or external files. Every id starts with the scene's prefix.
+- Starts paused on a still frame that already teaches something. Motion uses `requestAnimationFrame` stepped by elapsed time (at most 0.1 s); random behaviour uses a fixed seed.
+- Pauses when off screen or the tab is hidden. With reduced motion the button reads "Show result" and jumps to the settled state.
+- No key may match two machines in `references/machines.md`.
 
 ## Eval runs (scores that count)
 

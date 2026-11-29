@@ -4,66 +4,126 @@
 <g id="cop-g"></g></svg>
 <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)">
 <label for="cop-n" style="white-space:nowrap">Size of the job</label>
-<input type="range" id="cop-n" min="1" max="7" step="1" value="4" style="flex:1;height:44px;margin:0">
+<input type="range" id="cop-n" min="1" max="7" step="1" value="4" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
 <strong id="cop-out" style="color:var(--text);min-width:18px">4</strong></div>
+<button type="button" id="cop-play" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer">Play</button>
 <p id="cop-read" aria-live="polite" style="font-size:13px;color:var(--muted);margin:4px 0 0"></p>
 </div>
 <script>
 (function(){
  // Drawn at real size: one SVG unit is one CSS pixel, so no text is ever smaller than 12px.
  // A row of desks when there is room (560px or more), otherwise a column.
- var DESKS=5,ROW_MIN=560,root=document.getElementById('cop'),svg=document.getElementById('cop-svg'),
-  g=document.getElementById('cop-g'),s=document.getElementById('cop-n'),lastW=-1;
+ var DESKS=5,ROW_MIN=560,HOP=0.6,HOLD=1.5,root=document.getElementById('cop'),svg=document.getElementById('cop-svg'),
+  g=document.getElementById('cop-g'),s=document.getElementById('cop-n'),btn=document.getElementById('cop-play'),
+  lastW=-1,t=0,playing=false,visible=true,raf=0,last=0,reversed=false,
+  reduce=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+ function still(){return !!(reduce&&reduce.matches);}
  function kind(k,over){return over?['--bad','No desk','called off']:k===1?['--base','Size 1','answers now']:['--node','Size '+k,'waits'];}
  function rect(x,y,w,h,c){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="var('+c+')" stroke="var('+c+'-line)" stroke-width="1"/>';}
- function line(x1,y1,x2,y2,c){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var('+c+')" stroke-width="1" marker-end="url(#cop-ar)"/>';}
+ function line(x1,y1,x2,y2,sw,c){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var('+c+')" stroke-width="'+sw+'" marker-end="url(#cop-ar)"/>';}
  function text(x,y,c,t,a){return '<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="12" fill="var('+c+')">'+t+'</text>';}
- function row(n,shown,W){
-  var gap=22,step=(W-8+gap)/6,w=step-gap,h='';
-  for(var i=0;i<shown;i++){
-   var k=n-i,x=4+i*step,over=i>=DESKS,d=kind(k,over);
+ function slip(x,y){return '<rect x="'+(x-7)+'" y="'+(y-9)+'" width="14" height="18" rx="2" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.5"/>';}
+ // The run: the job slip hops down the desks, the answers hop back (only if no desk was missing), then a short hold.
+ function plan(){
+  var n=+s.value,shown=Math.min(n,DESKS+1),over=n>DESKS,down=shown-1,back=over?0:shown-1;
+  return {n:n,shown:shown,over:over,down:down,back:back,end:(down+back)*HOP};
+ }
+ function where(p){
+  if(t<=0||t>=p.end)return null;
+  var hops=Math.floor(t/HOP),frac=t/HOP-hops;
+  return hops<p.down?{going:'down',hop:hops,frac:frac}:{going:'back',hop:p.down-1-(hops-p.down),frac:frac};
+ }
+ function row(p,at,W){
+  var gap=22,step=(W-8+gap)/6,w=step-gap,h='',mark='';
+  for(var i=0;i<p.shown;i++){
+   var k=p.n-i,x=4+i*step,over=i>=DESKS,d=kind(k,over);
    h+=rect(x,34,w,54,d[0])+
     '<text x="'+(x+w/2)+'" y="56" text-anchor="middle" font-size="14" font-weight="600" fill="var('+d[0]+'-text)">'+d[1]+'</text>'+
     '<text x="'+(x+w/2)+'" y="76" text-anchor="middle" font-size="12" fill="var('+d[0]+'-text)">'+d[2]+'</text>';
-   if(i<shown-1){h+=line(x+w+2,50,x+step-4,50,'--muted');
-    if(!over&&i+1<DESKS)h+=line(x+step-4,74,x+w+2,74,'--back');}
+   if(i<p.shown-1){
+    var on=!!at&&at.going==='down'&&at.hop===i,rv=!!at&&at.going==='back'&&at.hop===i;
+    h+=line(x+w+2,50,x+step-4,50,on?3:1,on?'--node-line':'--muted');
+    if(!over&&i+1<DESKS)h+=line(x+step-4,74,x+w+2,74,rv?3:1,'--back');
+    if(on)mark=slip(x+w+2+(gap-6)*at.frac,50);
+    if(rv)mark=slip(x+step-4-(gap-6)*at.frac,74);
+   }
   }
   h+=text(4,20,'--muted','Smaller job passed right')+text(W-4,20,'--base-line','Answers come back left','end')+
    text(4,118,'--muted','Desks in the office: '+DESKS);
-  return [h,128];
+  return [h+mark,128];
  }
- function column(n,shown,W){
-  var top=48,bh=40,gap=24,w=Math.min(280,W-8),h='',y=top;
-  for(var i=0;i<shown;i++){
-   var k=n-i,over=i>=DESKS,d=kind(k,over);
+ function column(p,at,W){
+  var top=48,bh=40,gap=24,w=Math.min(280,W-8),h='',y=top,mark='';
+  for(var i=0;i<p.shown;i++){
+   var k=p.n-i,over=i>=DESKS,d=kind(k,over);
    y=top+i*(bh+gap);
    h+=rect(4,y,w,bh,d[0])+
     '<text x="'+(4+w/2)+'" y="'+(y+25)+'" text-anchor="middle" fill="var('+d[0]+'-text)">'+
     '<tspan font-size="14" font-weight="600">'+d[1]+'</tspan><tspan font-size="12"> · '+d[2]+'</tspan></text>';
-   if(i<shown-1){h+=line(4+w*0.3,y+bh+2,4+w*0.3,y+bh+gap-4,'--muted');
-    if(!over&&i+1<DESKS)h+=line(4+w*0.7,y+bh+gap-4,4+w*0.7,y+bh+2,'--back');}
+   if(i<p.shown-1){
+    var on=!!at&&at.going==='down'&&at.hop===i,rv=!!at&&at.going==='back'&&at.hop===i;
+    h+=line(4+w*0.3,y+bh+2,4+w*0.3,y+bh+gap-4,on?3:1,on?'--node-line':'--muted');
+    if(!over&&i+1<DESKS)h+=line(4+w*0.7,y+bh+gap-4,4+w*0.7,y+bh+2,rv?3:1,'--back');
+    if(on)mark=slip(4+w*0.3,y+bh+2+(gap-6)*at.frac);
+    if(rv)mark=slip(4+w*0.7,y+bh+gap-4-(gap-6)*at.frac);
+   }
   }
   var end=y+bh;
   h+=text(4,16,'--muted','Smaller job passed down')+text(4,34,'--base-line','Answers come back up')+
    text(4,end+22,'--muted','Desks in the office: '+DESKS);
-  return [h,end+30];
+  return [h+mark,end+30];
  }
  function draw(){
-  var n=+s.value,shown=Math.min(n,DESKS+1),W=root.clientWidth||594;
+  var p=plan(),W=root.clientWidth||594,at=where(p);
   lastW=W;
-  var out=W>=ROW_MIN?row(n,shown,W):column(n,shown,W);
+  var out=W>=ROW_MIN?row(p,at,W):column(p,at,W);
   svg.setAttribute('width',W);svg.setAttribute('height',out[1]);
   svg.setAttribute('viewBox','0 0 '+W+' '+out[1]);
   svg.setAttribute('data-layout',W>=ROW_MIN?'row':'column');
   g.innerHTML=out[0];
-  document.getElementById('cop-out').textContent=n;
-  var said=n>DESKS
-   ?'The job needs '+n+' clerks but there are only '+DESKS+' desks, so the office calls it off.'
-   :n+' clerks each keep their own notepad; the answer travels back up the line, last clerk first.';
-  var p=document.getElementById('cop-read');
-  if(p.textContent!==said)p.textContent=said;
+  document.getElementById('cop-out').textContent=p.n;
  }
- s.addEventListener('input',draw);draw();
+ // The result line changes on a slider move, a button press or the end of the first run, never on each frame.
+ function say(){
+  var p=plan();
+  var said=p.over
+   ?'The job needs '+p.n+' clerks but there are only '+DESKS+' desks, so the office calls it off.'
+   :p.n+' clerks each keep their own notepad; the answer travels back up the line, last clerk first.';
+  if(reversed&&!p.over)said+=' Answers came back in reverse order.';
+  var el=document.getElementById('cop-read');
+  if(el.textContent!==said)el.textContent=said;
+ }
+ function advance(dt){
+  var p=plan();
+  t+=dt;
+  if(t>=p.end&&p.back>0&&!reversed){reversed=true;say();}
+  if(t>=p.end+HOLD)t=0;
+ }
+ function running(){return playing&&visible&&!document.hidden;}
+ function frame(now){
+  raf=0;
+  if(!running())return;
+  var dt=last?Math.min((now-last)/1000,0.1):0;
+  last=now;advance(dt);draw();
+  raf=requestAnimationFrame(frame);
+ }
+ function sync(){
+  if(running()){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
+  else if(raf){cancelAnimationFrame(raf);raf=0;}
+  root.setAttribute('data-running',running()?'yes':'no');
+ }
+ function label(){
+  btn.textContent=still()?'Show result':playing?'Pause':'Play';
+ }
+ btn.addEventListener('click',function(){
+  if(still()){var p=plan();t=p.end;reversed=p.back>0;}else playing=!playing;
+  label();sync();draw();say();
+ });
+ s.addEventListener('input',function(){t=0;reversed=false;draw();say();});
+ if(reduce&&reduce.addEventListener)reduce.addEventListener('change',function(){if(still())playing=false;label();sync();draw();});
+ if(window.IntersectionObserver)new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting;sync();}).observe(root);
+ document.addEventListener('visibilitychange',sync);
+ label();sync();draw();say();
  if(window.ResizeObserver)new ResizeObserver(function(){if(root.clientWidth!==lastW)draw();}).observe(root);
 })();
 </script>

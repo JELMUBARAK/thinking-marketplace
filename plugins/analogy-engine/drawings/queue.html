@@ -1,0 +1,129 @@
+<div id="q">
+<svg id="q-svg" style="display:block" role="img" aria-label="People arriving, waiting in a line and being served at a desk">
+<g id="q-g"></g></svg>
+<div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)">
+<label for="q-arr" style="min-width:104px">Arrivals a minute</label>
+<input type="range" id="q-arr" min="1" max="12" step="1" value="6" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
+<strong id="q-arr-out" style="color:var(--text);min-width:20px">6</strong></div>
+<div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)">
+<label for="q-srv" style="min-width:104px">Served a minute</label>
+<input type="range" id="q-srv" min="1" max="12" step="1" value="8" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
+<strong id="q-srv-out" style="color:var(--text);min-width:20px">8</strong></div>
+<button type="button" id="q-play" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer">Play</button>
+<p id="q-read" aria-live="polite" style="font-size:13px;color:var(--muted);margin:4px 0 0"></p>
+</div>
+<script>
+(function(){
+ // Drawn at real size: one SVG unit is one CSS pixel. The line wraps into rows as the width shrinks.
+ // Arrivals come at random (a fixed seed, so every run looks the same; this one shows a short line at the start); serving takes 60 / rate seconds.
+ // Time runs five times faster than life.
+ var WIDE_MIN=560,DT=0.1,SPEED=5,SHOWN=40,root=document.getElementById('q'),svg=document.getElementById('q-svg'),
+  g=document.getElementById('q-g'),sArr=document.getElementById('q-arr'),sSrv=document.getElementById('q-srv'),
+  btn=document.getElementById('q-play'),m=null,owed=0,lastW=-1,playing=false,visible=true,raf=0,last=0,
+  reduce=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+ function still(){return !!(reduce&&reduce.matches);}
+ function random(s){
+  s.seed=(s.seed+0x6D2B79F5)|0;
+  var t=Math.imul(s.seed^(s.seed>>>15),1|s.seed);
+  t=(t+Math.imul(t^(t>>>7),61|t))^t;
+  return ((t^(t>>>14))>>>0)/4294967296;
+ }
+ function gap(s){return -Math.log(1-random(s))*60/+sArr.value;}
+ function fresh(){var s={seed:162,time:0,waiting:0,left:0,took:0,next:0};s.next=gap(s);return s;}
+ function tick(s){
+  s.time+=DT;
+  s.next-=DT;
+  while(s.next<=0){s.waiting++;s.next+=gap(s);}
+  if(s.left>0)s.left=Math.max(0,s.left-DT);
+  if(s.left===0&&s.waiting>0){s.waiting--;s.took=60/+sSrv.value;s.left=s.took;}
+ }
+ function simulate(seconds){
+  var s=fresh(),i,n=Math.round(seconds/DT);
+  for(i=0;i<n;i++)tick(s);
+  return s;
+ }
+ function rect(x,y,w,h,fill,stroke){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="var('+fill+')" stroke="var('+stroke+')" stroke-width="1.5"/>';}
+ function line(x1,y1,x2,y2,w,c){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var('+c+')" stroke-width="'+w+'"/>';}
+ function text(x,y,c,t,a){return '<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="12" fill="var('+c+')">'+t+'</text>';}
+ function person(x,y,fill){return '<circle cx="'+x+'" cy="'+(y-7)+'" r="5" fill="var('+fill+')"/><rect x="'+(x-7)+'" y="'+(y-1)+'" width="14" height="10" rx="4" fill="var('+fill+')"/>';}
+ function clock(s){var t=Math.floor(s);return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);}
+ function draw(){
+  var W=root.clientWidth||594,wide=W>=WIDE_MIN,s='',i;
+  lastW=W;
+  var deskW=110,deskX=wide?W-deskW-4:4,deskY=wide?42:40;
+  var lineX=4,lineY=wide?70:136,lineW=wide?W-deskW-24:W-8,per=Math.max(1,Math.floor(lineW/22));
+  var shown=Math.min(m.waiting,SHOWN),rows=Math.max(1,Math.ceil(shown/per));
+  s+=text(4,14,'--text',sArr.value+' arrive a minute');
+  s+=text(W-4,14,'--text','Desk serves '+sSrv.value+' a minute','end');
+  s+=rect(deskX,deskY,deskW,56,'--node','--node-line');
+  s+=text(deskX+8,deskY+18,'--node-text','Desk');
+  s+=text(deskX+8,deskY+36,'--node-text',m.left>0?'serving':'free');
+  if(m.left>0){
+   s+=person(deskX+deskW-18,deskY+24,'--node-line');
+   s+=line(deskX+8,deskY+48,deskX+8+(deskW-16)*(1-m.left/m.took),deskY+48,4,'--node-line');
+  }
+  for(i=0;i<shown;i++){
+   var col=i%per,row=Math.floor(i/per);
+   s+=person(wide?lineX+lineW-11-col*22:lineX+11+col*22,lineY+row*26,'--muted');
+  }
+  var end=lineY+rows*26;
+  if(m.waiting>SHOWN){s+=text(lineX,end+8,'--bad-line','+'+(m.waiting-SHOWN)+' more');end+=18;}
+  end=Math.max(end,deskY+66);
+  s+=text(4,end+14,'--muted','Waiting: '+m.waiting);
+  s+=text(W-4,end+14,'--muted','Clock '+clock(m.time)+', 5× speed','end');
+  var H=end+22;
+  svg.setAttribute('width',W);svg.setAttribute('height',H);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.setAttribute('data-layout',wide?'wide':'narrow');
+  g.innerHTML=s;
+  document.getElementById('q-arr-out').textContent=sArr.value;
+  document.getElementById('q-srv-out').textContent=sSrv.value;
+  sArr.setAttribute('aria-valuetext',sArr.value+' a minute');
+  sSrv.setAttribute('aria-valuetext',sSrv.value+' a minute');
+ }
+ // The long-run line length for random arrivals and a steady serving time, so it depends only on the rates.
+ function say(){
+  var a=+sArr.value,v=+sSrv.value,said;
+  if(a>=v)said='Line keeps growing: '+a+' arrive a minute, the desk serves '+v+'.';
+  else{
+   var busy=a/v,len=busy*busy/(2*(1-busy));
+   said=len<0.5?'Hardly any line: the desk keeps up.':'Line of about '+Math.round(len)+' on average: the desk keeps up.';
+  }
+  var el=document.getElementById('q-read');
+  if(el.textContent!==said)el.textContent=said;
+ }
+ function advance(dt){
+  owed+=dt*SPEED;
+  while(owed>=DT){owed-=DT;tick(m);}
+ }
+ function running(){return playing&&visible&&!document.hidden;}
+ function frame(now){
+  raf=0;
+  if(!running())return;
+  var dt=last?Math.min((now-last)/1000,0.1):0;
+  last=now;advance(dt);draw();
+  raf=requestAnimationFrame(frame);
+ }
+ function sync(){
+  if(running()){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
+  else if(raf){cancelAnimationFrame(raf);raf=0;}
+  root.setAttribute('data-running',running()?'yes':'no');
+ }
+ function label(){
+  btn.textContent=still()?'Show result':playing?'Pause':'Play';
+ }
+ // Paused: show a minute under the new rates. Playing: the line carries on with them.
+ function moved(){if(!playing)m=simulate(60);draw();say();}
+ btn.addEventListener('click',function(){
+  if(still())m=simulate(600);else playing=!playing;
+  label();sync();draw();say();
+ });
+ sArr.addEventListener('input',moved);sSrv.addEventListener('input',moved);
+ if(reduce&&reduce.addEventListener)reduce.addEventListener('change',function(){if(still())playing=false;label();sync();draw();});
+ if(window.IntersectionObserver)new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting;sync();}).observe(root);
+ document.addEventListener('visibilitychange',sync);
+ m=simulate(60);
+ label();sync();draw();say();
+ if(window.ResizeObserver)new ResizeObserver(function(){if(root.clientWidth!==lastW)draw();}).observe(root);
+})();
+</script>
