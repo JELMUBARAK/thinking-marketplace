@@ -1,7 +1,7 @@
 # Project Build Steps
 
-**Version:** 1.5
-**Status:** APPROVED by the user on 2026-11-22 (v1.0–v1.3), 2026-11-26 (v1.3.1) and 2026-11-29 (v1.4, v1.5).
+**Version:** 1.6
+**Status:** APPROVED by the user on 2026-11-22 (v1.0–v1.3), 2026-11-26 (v1.3.1) and 2026-11-29 (v1.4, v1.5) and 2026-12-04 (v1.6).
 
 This is the standard procedure for building any project: a web app, a Claude skill or plugin, an AI pipeline or research project, or a Python tool.
 Claude follows these steps **in order and word for word**. It does not skip, merge or reorder steps.
@@ -57,6 +57,8 @@ Silence, "looks interesting" or a question is **not** approval.
 ### Step 3: `context/architecture.md`
 - Must include: stack table, system boundaries (real folder names), storage model, access model, the
   **verify command**, and **at least 4 invariants**, written as rules.
+- If the product runs a method (steps, checks, scoring) through a model, say for each step whether **code makes it
+  happen** or it is **only words in a prompt**. Words only is allowed, but it is said plainly here, not found later.
 - **GATE**
 
 ### Step 4: `context/ui-context.md`
@@ -85,6 +87,9 @@ Silence, "looks interesting" or a question is **not** approval.
   5. install packages only in the unit that first needs them
 - Check each unit: does everything it depends on exist in an earlier unit? Are two neighbouring units always
   done together? If so, merge them.
+- Under the units, add a **Code or words** table: every method step the product promises, marked built in code,
+  partly, or words only, and the unit that moves it into code (or why code cannot apply). Show it at this gate,
+  before any paid test is planned.
 - List every unit by number under **Next Up** in the tracker, in the order it will be built. Keep that list current
   whenever units are added, moved or finished.
 - **GATE.** **No code is written before this gate is passed.**
@@ -96,7 +101,8 @@ Silence, "looks interesting" or a question is **not** approval.
 ### Step 9: Unit loop (repeat for every unit in the build plan)
 
 **9a. Spec.** Write `context/specs/NN-unit-name.md` from `_spec-template.md`. If anything is unclear,
-ask before writing.
+ask before writing. Fill its **Code or words** table from the code (cite file:line), and put any step that stays words
+only at the top of the gate report.
 **GATE**
 
 **9b. Implement.** Mark the unit "In progress" in the tracker. Create the branch `feat/NN-unit-name`.
