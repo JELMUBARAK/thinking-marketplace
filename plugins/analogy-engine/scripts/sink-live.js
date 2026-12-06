@@ -1,37 +1,19 @@
-(function(){
  // The sink, live. Drawn once by scripts/build_sink.mjs; this script moves the water, the swirl and the cork.
  // Model: the level rises by what the tap lets in and falls by what the drain lets out (faster when fuller, as a
  // square root of the depth). The swirl turns faster near the drain (speed grows as 1/r), and a floating cork is
  // carried round and in until it crosses the drain lip; then nothing brings it back.
  /*CONSTS*/
- var root=document.getElementById('sink'),fig=document.getElementById('sink-fig'),
-  back=document.getElementById('sink-back'),front=document.getElementById('sink-front'),
-  cv=document.getElementById('sink-gl'),sIn=document.getElementById('sink-in'),
-  btn=document.getElementById('sink-play'),drop=document.getElementById('sink-drop'),
-  water=document.getElementById('sink-water'),swirl=document.getElementById('sink-swirl'),
-  dimple=document.getElementById('sink-dimple'),stream=document.getElementById('sink-stream'),
-  sheen=document.getElementById('sink-sheen'),stream2=document.getElementById('sink-stream2'),
-  splash=document.getElementById('sink-splash'),corkG=document.getElementById('sink-cork'),
-  corkRest=document.getElementById('sink-cork-rest'),still=document.getElementById('sink-still'),
-  ghost=document.getElementById('sink-ghost'),panel=document.getElementById('sink-panel'),
-  breaks=document.getElementById('sink-breaks'),layersBox=document.getElementById('sink-layers'),
-  reduce=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null,
-  PARTS=['tap','inflow','basin','swirl','drain-lip','drain'],
-  NAMES={tap:'Tap',inflow:'Water coming in',basin:'Basin',swirl:'Swirl','drain-lip':'Drain lip',drain:'Drain'},
+ var NAMES={tap:'Tap',inflow:'Water coming in',basin:'Basin',swirl:'Swirl','drain-lip':'Drain lip',drain:'Drain'},
   HOLE_REAL={tap:'Gas pulled off a nearby star',inflow:'Matter falling in',basin:'Curved space around the hole',
-   swirl:'Accretion disc: hot gas in orbit',  'drain-lip':'Event horizon: the point of no return',drain:'The hole itself: what is inside is unknown'},
-  C=0.25/Math.sqrt(0.85),level=0,phase=0,flowed=0,playing=false,visible=true,raf=0,last=0,lastW=-1,
-  layer='every',sel=null,cork=null,overNote=false,gl=null,glTime=0,glOk=null,data=null;
- try{var d=document.getElementById('sink-data');if(d)data=JSON.parse(d.textContent);}catch(e){data=null;}
- if(!data||typeof data!=='object')data=null;
- var drawn=!!(data&&data.drawn),rows={};
- if(data&&data.parts&&data.parts.forEach)data.parts.forEach(function(p){if(p&&PARTS.indexOf(p.part)>=0)rows[p.part]=p;});
- function str(v){return typeof v==='string'?v:'';}
- function everyday(p){return str(rows[p]&&rows[p].everyday)||NAMES[p];}
- function real(p){return str(rows[p]&&rows[p].real)||(drawn?HOLE_REAL[p]:'');}
- function concept(){return str(data&&data.concept)||'the real thing';}
- function upper(t){return t.charAt(0).toUpperCase()+t.slice(1);}
- function stillMode(){return !!(reduce&&reduce.matches);}
+   swirl:'Accretion disc: hot gas in orbit','drain-lip':'Event horizon: the point of no return',drain:'The hole itself: what is inside is unknown'},
+  C=0.25/Math.sqrt(0.85),level=0,phase=0,flowed=0,cork=null,overNote=false,gl=null,glTime=0,glOk=null,
+  S=sceneKit({p:'sink',dataId:'/*DATA_ID*/',parts:['tap','inflow','basin','swirl','drain-lip','drain'],names:NAMES,
+   drawnNames:HOLE_REAL,inObject:'In the sink: ',draw:draw,say:words,advance:advance,atRest:atRest,settle:settle,
+   resized:resized,layered:layered,picked:picked}),
+  $=S.$,iso=S.iso,f=S.f,root=S.root,fig=S.fig,back=$('back'),cv=$('gl'),sIn=$('in'),drop=$('drop'),
+  water=$('water'),swirl=$('swirl'),dimple=$('dimple'),stream=$('stream'),sheen=$('sheen'),stream2=$('stream2'),
+  splash=$('splash'),corkG=$('cork'),corkRest=$('cork-rest'),still=$('still'),ghost=$('ghost'),breaks=$('breaks'),
+  spout=$('spout');
  // ---- Model ----
  function inflow(){return (+sIn.value)/10*0.25;}
  function outflow(l){return C*Math.sqrt(Math.max(0,l));}
@@ -41,9 +23,7 @@
  function rAt(z){return G.FLOOR_R+(G.RIM-G.FLOOR_R)*(z+G.DEPTH)/(G.ZR+G.DEPTH);}
  function step(dt){level=Math.max(0,Math.min(0.95,level+(inflow()-outflow(level))*dt*0.7));}
  // ---- Drawing ----
- function iso(x,y,z){return [G.O[0]+(x*G.SA-y*G.CA)*G.K,G.O[1]+((x*G.CA+y*G.SA)*G.SE-z*G.CE)*G.K];}
- function f(v){return Math.round(v*10)/10;}
- function ring(r,z,n){var s='',i,a,p;for(i=0;i<n;i++){a=i/n*Math.PI*2;p=iso(G.BX+r*Math.cos(a),G.BY+r*Math.sin(a),z);s+=(i?'L':'M')+f(p[0])+' '+f(p[1]);}return s+'Z';}
+ function ring(r,z,n){return S.ring(G.BX,G.BY,r,z,n);}
  function drawWater(){
   var z=zw(),rw=rAt(z),q=outflow(level),i,j,s='',r,a,p,rOut,n=26;
   water.setAttribute('d',level>0.01?ring(rw,z,72):'');
@@ -66,16 +46,14 @@
   dimple.setAttribute('d',level>0.02&&q>0.01?ring(2+6*q/0.25,z+0.2,32):'');
   var w=inflow(),top=iso(G.AER[0]+1,G.AER[1],G.AER[2]-7),bot=iso(G.AER[0]+1,G.AER[1],z);
   if(w>0){
-   stream.setAttribute('d','M'+f(top[0])+' '+f(top[1])+'L'+f(bot[0])+' '+f(bot[1]));
    var sw=(1.2+w*22)*G.K*0.5,sd='M'+f(top[0])+' '+f(top[1])+'L'+f(bot[0])+' '+f(bot[1]);
-   stream.setAttribute('stroke-width',f(sw));
+   stream.setAttribute('d',sd);stream.setAttribute('stroke-width',f(sw));
    stream2.setAttribute('d',sd);stream2.setAttribute('stroke-width',f(Math.max(0.6,sw*0.3)));
    stream2.setAttribute('stroke-dasharray','6 14');stream2.setAttribute('stroke-dashoffset',f(-flowed*70%20));
-   splash.setAttribute('d',level>0.01?ringAt(G.AER[0]+1,G.AER[1],4+2.4*((flowed*2)%1),z+0.3):'');
+   splash.setAttribute('d',level>0.01?S.ring(G.AER[0]+1,G.AER[1],4+2.4*((flowed*2)%1),z+0.3,24):'');
   }else{stream.setAttribute('d','');stream2.setAttribute('d','');splash.setAttribute('d','');}
   drawCork();
  }
- function ringAt(cx,cy,r,z){var s='',i,a,p;for(i=0;i<24;i++){a=i/24*Math.PI*2;p=iso(cx+r*Math.cos(a),cy+r*Math.sin(a),z);s+=(i?'L':'M')+f(p[0])+' '+f(p[1]);}return s+'Z';}
  function drawCork(){
   if(!cork){corkG.style.display='none';return;}
   // Over the black hole the cork orbits in the opening's plane, round the hole's centre.
@@ -84,18 +62,9 @@
   corkG.setAttribute('transform','translate('+f(p[0]-o[0])+' '+f(p[1]-o[1])+')');
   corkG.style.opacity=cork.fade.toFixed(2);
  }
- // Wide: the whole counter. Narrow (a phone): the view closes in on the bowl and the tap, so the parts stay big.
- function view(Wd){
-  if(Wd>=560)return {x:0,y:0,w:G.W,h:G.H};
-  var b=G.BOX,w=Math.min(G.W,b.w*1.75),h=Math.min(G.H,w*0.86),
-   x=Math.max(0,Math.min(G.W-w,b.x+b.w/2-w/2)),y=Math.max(0,Math.min(G.H-h,b.y+b.h*0.12-h/2));
-  return {x:x,y:y,w:w,h:h};
- }
- function size(){
-  var Wd=fig.clientWidth||600,v=view(Wd),b=G.BOX;lastW=Wd;
-  [back,front].forEach(function(s){s.setAttribute('viewBox',f(v.x)+' '+f(v.y)+' '+f(v.w)+' '+f(v.h));});
-  back.setAttribute('width',f(v.w));back.setAttribute('height',f(v.h));
-  back.setAttribute('data-layout',Wd>=560?'wide':'narrow');
+ // The black hole's window follows the view (wide: the whole counter; narrow: the bowl and the tap).
+ function resized(Wd,v){
+  var b=G.BOX;
   cv.style.left=((b.x-v.x)/v.w*100)+'%';cv.style.top=((b.y-v.y)/v.h*100)+'%';
   cv.style.width=(b.w/v.w*100)+'%';cv.style.height=(b.h/v.h*100)+'%';
   cv.style.clipPath='ellipse(50% 50% at 50% 50%)';
@@ -109,7 +78,7 @@
   root.removeAttribute('data-lip-lit');fig.removeAttribute('data-lip-lit');
   drop.textContent='Drop another cork';
   overNote=false;
-  if(stillMode()){cork.over=true;cork.gone=true;overNote=true;fig.setAttribute('data-lip-lit','');}
+  if(S.still()){cork.over=true;cork.gone=true;overNote=true;fig.setAttribute('data-lip-lit','');}
  }
  function corkStep(dt){
   if(!cork||cork.gone)return;
@@ -119,7 +88,7 @@
    cork.a+=dt*(260+5200*q)/(cork.r*cork.r);
    cork.r-=dt*(1.5+520*q)/cork.r*4;
    cork.r=Math.min(cork.r,rAt(cork.z)-6);
-   if(cork.r<=G.LIP){cork.r=G.LIP*0.55;cork.over=true;cork.t=0;overNote=true;fig.setAttribute('data-lip-lit','');say();}
+   if(cork.r<=G.LIP){cork.r=G.LIP*0.55;cork.over=true;cork.t=0;overNote=true;fig.setAttribute('data-lip-lit','');S.say();}
   }else{
    cork.t+=dt;cork.a+=dt*3;cork.r=Math.max(0,cork.r-dt*6);
    cork.z-=dt*18;cork.fade=Math.max(0,1-cork.t/0.9);
@@ -168,7 +137,7 @@
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   var ap=gl.getAttribLocation(pr,'aPos');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
   ['uRes','uC','uTime','uCamPos','uRight','uUp','uFwd'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n);});
-  glOk=true;size();return true;
+  glOk=true;S.size();return true;
  }
  function norm(v){var l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l];}
  function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
@@ -184,93 +153,40 @@
   gl.uniform3fv(U.uCamPos,cp);gl.uniform3fv(U.uRight,rt);gl.uniform3fv(U.uUp,up);gl.uniform3fv(U.uFwd,fw);
   gl.drawArrays(gl.TRIANGLES,0,3);
  }
- function showsHole(){return drawn&&layer!=='every';}
+ function showsHole(){return S.drawn&&S.layer!=='every';}
  // ---- Layers, parts and words ----
- function applyLayer(){
-  fig.setAttribute('data-layer',layer);
-  if(drawn)fig.setAttribute('data-drawn','');
-  [].forEach.call(layersBox.querySelectorAll('button'),function(b){b.setAttribute('aria-checked',b.getAttribute('data-layer')===layer?'true':'false');});
+ function layered(){
   var hole=showsHole(),useGl=hole&&glInit();
   cv.style.display=useGl?'block':'none';
   still.style.display=hole&&!useGl?'':'none';
-  back.style.opacity=hole&&layer==='real'?'0.55':'';
-  document.getElementById('sink-spout').style.opacity=hole&&layer==='real'?'0.55':'';
+  back.style.opacity=hole&&S.layer==='real'?'0.55':'';
+  spout.style.opacity=hole&&S.layer==='real'?'0.55':'';
   breaks.style.display=hole?'block':'none';
-  PARTS.forEach(function(p){
-   var c=document.getElementById('sink-c-'+p),t=NAMES[p],r=real(p);
-   if(layer==='real'&&r)t=r.length>30?r.slice(0,29)+'…':r;
-   c.textContent=t;
-  });
-  if(useGl)glDraw();
-  showPart();draw();
  }
- function showPart(){
-  PARTS.forEach(function(p){
-   var on=p===sel,g=document.getElementById('sink-p-'+p),c=document.getElementById('sink-c-'+p);
-   [g,c].forEach(function(el){if(on)el.setAttribute('data-on','');else el.removeAttribute('data-on');});
-  });
-  var sp=document.getElementById('sink-spout');if(sel==='tap')sp.setAttribute('data-on','');else sp.removeAttribute('data-on');
-  if(sel)fig.setAttribute('data-dim','');else fig.removeAttribute('data-dim');
+ function picked(sel){
+  S.mark(spout,sel==='tap');
   ghost.setAttribute('d',sel&&showsHole()&&G.GHOST[sel]?G.GHOST[sel]:'');
-  if(!sel){panel.style.display='none';return;}
-  panel.style.display='block';
-  var r=real(sel),row=rows[sel];
-  document.getElementById('sink-pn').textContent=NAMES[sel];
-  document.getElementById('sink-pe').textContent=layer==='real'&&r?'':'In the sink: '+everyday(sel);
-  document.getElementById('sink-pr').textContent=layer!=='every'&&r?upper(concept())+': '+r:'';
-  document.getElementById('sink-ph').textContent=row&&row.holds===false?'This part does not hold.':'';
  }
- function pick(p){sel=sel===p?null:p;showPart();}
- function say(){
-  var s,hole=showsHole();
-  if(overNote)s=hole?'Past the event horizon: nothing comes back, not even light.':'Over the drain lip: nothing comes back.';
-  else if(cork&&!cork.gone)s='The cork circles faster as it nears the drain lip.';
-  else if(inflow()===0&&level<0.01)s='Empty: no water in, nothing to swirl.';
-  else if(atRest())s='Water in '+sIn.value+': the level holds at '+Math.round(level/0.95*100)+'%, as much drains out as comes in.';
-  else s='Level '+(level<target()?'rising':'falling')+': the swirl carries water round and down the drain.';
-  var el=document.getElementById('sink-read');if(el.textContent!==s)el.textContent=s;
+ function words(){
+  var hole=showsHole();
+  if(overNote)return hole?'Past the event horizon: nothing comes back, not even light.':'Over the drain lip: nothing comes back.';
+  if(cork&&!cork.gone)return 'The cork circles faster as it nears the drain lip.';
+  if(inflow()===0&&level<0.01)return 'Empty: no water in, nothing to swirl.';
+  if(atRest())return 'Water in '+sIn.value+': the level holds at '+Math.round(level/0.95*100)+'%, as much drains out as comes in.';
+  return 'Level '+(level<target()?'rising':'falling')+': the swirl carries water round and down the drain.';
  }
- function draw(){drawWater();document.getElementById('sink-in-out').textContent=sIn.value;sIn.setAttribute('aria-valuetext','Water in '+sIn.value+' of 10');}
+ function draw(){
+  drawWater();$('in-out').textContent=sIn.value;sIn.setAttribute('aria-valuetext','Water in '+sIn.value+' of 10');
+  if(showsHole()&&gl)glDraw();
+ }
  // ---- Loop ----
- var wasRest=true;
- function advance(dt){
-  step(dt);flowed+=dt;phase+=dt*(0.4+6*outflow(level));glTime+=dt;corkStep(dt);
-  var rest=atRest();if(rest&&!wasRest)say();wasRest=rest;
- }
- function settle(){for(var i=0;i<800&&!atRest();i++)step(0.1);wasRest=true;}
- function running(){return playing&&visible&&!document.hidden;}
- function frame(now){
-  raf=0;if(!running())return;
-  var dt=last?Math.min((now-last)/1000,0.1):0;
-  last=now;advance(dt);draw();if(showsHole()&&gl)glDraw();
-  raf=requestAnimationFrame(frame);
- }
- function sync(){
-  if(running()){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
-  else if(raf){cancelAnimationFrame(raf);raf=0;}
-  root.setAttribute('data-running',running()?'yes':'no');
- }
- function label(){btn.textContent=stillMode()?'Show result':playing?'Pause':'Play';}
- btn.addEventListener('click',function(){if(stillMode())settle();else playing=!playing;label();sync();draw();say();});
- drop.addEventListener('click',function(){dropCork();if(!stillMode())playing=true;label();sync();draw();say();});
- sIn.addEventListener('input',function(){overNote=false;wasRest=atRest();if(stillMode())settle();draw();say();});
- [].forEach.call(layersBox.querySelectorAll('button'),function(b){b.addEventListener('click',function(){layer=b.getAttribute('data-layer');applyLayer();say();});});
- PARTS.forEach(function(p){
-  var g=document.getElementById('sink-p-'+p);
-  g.addEventListener('click',function(){pick(p);});
-  g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(p);}});
-  g.setAttribute('aria-label',NAMES[p]);
-  document.getElementById('sink-c-'+p).addEventListener('click',function(){pick(p);});
- });
- document.getElementById('sink-spout').addEventListener('click',function(){pick('tap');});
- document.getElementById('sink-spout').style.pointerEvents='auto';
- document.getElementById('sink-p-inflow').style.pointerEvents='auto';
- if(!data||(!drawn&&!Object.keys(rows).length))layersBox.style.display='none';
- if(reduce&&reduce.addEventListener)reduce.addEventListener('change',function(){if(stillMode())playing=false;label();sync();draw();});
- if(window.IntersectionObserver)new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting;sync();}).observe(root);
- document.addEventListener('visibilitychange',sync);
+ function advance(dt){step(dt);flowed+=dt;phase+=dt*(0.4+6*outflow(level));glTime+=dt;corkStep(dt);}
+ function settle(){for(var i=0;i<800&&!atRest();i++)step(0.1);}
+ drop.addEventListener('click',function(){dropCork();if(!S.still())S.play();S.draw();S.say();});
+ sIn.addEventListener('input',function(){overNote=false;S.moved();});
+ spout.addEventListener('click',function(){S.pick('tap');});
+ spout.style.pointerEvents='auto';
+ $('p-inflow').style.pointerEvents='auto';
  level=target();
  (function(){var o=iso(0,0,0),p=iso(G.REST[0],G.REST[1],0);corkRest.setAttribute('transform','translate('+f(p[0]-o[0])+' '+f(p[1]-o[1])+')');})();
- size();label();applyLayer();sync();say();
- if(window.ResizeObserver)new ResizeObserver(function(){if(fig.clientWidth!==lastW){size();if(showsHole()&&gl)glDraw();}}).observe(fig);
-})();
+ S.start();

@@ -1,0 +1,14 @@
+#th .gl{fill:color-mix(in srgb,var(--node) 70%,var(--card))}
+#th .dr{fill:none;stroke:var(--node-line);stroke-width:1.2;stroke-dasharray:4 10;stroke-linecap:round}
+#th .gw{fill:var(--bad);opacity:.75}
+#th .hw{fill:none;stroke:var(--bad-line);stroke-width:1.1;stroke-opacity:.7;stroke-dasharray:6 10}
+#th .tk{fill:none;stroke:var(--card);stroke-width:.7}
+#th .nd{fill:none;stroke:var(--card);stroke-width:1.6;stroke-linecap:round}
+#th .ld{fill:color-mix(in srgb,var(--text) 40%,var(--card))}
+#th .ld[data-lit]{fill:var(--bad-line)}
+#th .ms{fill:none;stroke:var(--bad-line);stroke-linecap:round}
+#th .air{fill:var(--warn);fill-opacity:0}
+#th .sm{fill:var(--node-line);stroke:var(--card);stroke-width:.5}
+#th g[data-part][data-on] .ms,#th g[data-part][data-on] .pE{stroke:var(--node-line)}
+#th g[data-part][data-on] .air{stroke:var(--node-line);stroke-width:1.6}
+#th [data-layer="real"] .gl{fill:color-mix(in srgb,var(--text) 30%,var(--card))}

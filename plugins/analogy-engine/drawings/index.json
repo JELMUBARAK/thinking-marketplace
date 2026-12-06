@@ -1,7 +1,7 @@
 {
   "chain-of-people": {"file": "chain-of-people.html", "name": "chain of people", "keys": ["chain of people", "line of office clerks", "office clerks"], "parts": [], "drawnFor": []},
-  "leaky-bucket": {"file": "leaky-bucket.html", "name": "leaky bucket", "keys": ["leaky bucket", "bucket with a leak"], "parts": [], "drawnFor": []},
-  "thermostat": {"file": "thermostat.html", "name": "thermostat", "keys": ["thermostat"], "parts": [], "drawnFor": []},
+  "leaky-bucket": {"file": "leaky-bucket.html", "name": "leaky bucket", "keys": ["leaky bucket", "bucket with a leak"], "parts": ["tap", "inflow", "bucket", "water", "leak", "drain"], "drawnFor": []},
+  "thermostat": {"file": "thermostat.html", "name": "thermostat", "keys": ["thermostat"], "parts": ["thermostat", "set-point", "signal", "heater", "room", "window"], "drawnFor": []},
   "queue": {"file": "queue.html", "name": "queue", "keys": ["queue"], "parts": [], "drawnFor": []},
   "random-tokens": {"file": "random-tokens.html", "name": "random sharing of tokens", "keys": ["random sharing of tokens", "sharing of tokens"], "parts": [], "drawnFor": []},
   "sink": {"file": "sink.html", "name": "kitchen sink with a drain", "keys": ["kitchen sink", "sink with a drain"], "parts": ["tap", "inflow", "basin", "swirl", "drain-lip", "drain"], "drawnFor": ["black hole"]}

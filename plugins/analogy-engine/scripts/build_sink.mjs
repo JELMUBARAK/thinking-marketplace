@@ -8,14 +8,7 @@
 // any other colour. The live script is scripts/sink-live.js; the black hole shader inside it comes from
 // github.com/kartikkabadi/blackhole (MIT, licence in drawings/licences/sink-blackhole-MIT.txt).
 
-import { readFileSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
-import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-const kitPath = process.env.ANATOMY_KIT ?? path.join(homedir(), ".claude", "skills", "anatomy", "kit", "iso-kit.mjs");
-const k = await import(pathToFileURL(kitPath).href);
+import { compact, drawWith, k, partOf, writeScene } from "./scene-build.mjs";
 
 // ---- World (units of about 3 mm; x toward the viewer, y across, z up) ----
 const W = 600;
@@ -42,28 +35,7 @@ const P = k.fitProjection(
   H,
   { pad: 6, azimuth: AZ, elevation: EL },
 );
-const cam = k.cameraOf(P);
-const at = (p) => k.iso(p, P);
-const f1 = (v) => (Math.round(v * 10) / 10).toString();
-const poly = (pts, closed = true) => k.pathOf(pts.map(at), closed);
-const circle = (cx, cy, r, z, n = 72) => k.circleRing(cx, cy, r, n).map(([x, y]) => [x, y, z]);
-
-// ---- Emitters: kit paths, card-colour classes (k0..k3 side shades, kt top, kf paper; kh/km/kl/kx lines) ----
-const SHADE = ["k0", "k1", "k2", "k3"];
-const LINE = { hi: "kh", mid: "km", lo: "kl", faint: "kx" };
-function solid(paths, { tone = "mid", crease = "faint", top = "kt", extra = "" } = {}) {
-  let s = `<path class="kf" d="${paths.fill}"/>`;
-  paths.shades.forEach((d, i) => d && (s += `<path class="${SHADE[i]}" d="${d}"/>`));
-  s += `<path class="${top}" d="${paths.top}"/>`;
-  if (paths.crease) s += `<path class="${LINE[crease]}" d="${paths.crease}"/>`;
-  if (paths.bevel) s += `<path class="${LINE[crease]}" d="${paths.bevel}"/>`;
-  s += extra;
-  return s + `<path class="${LINE[tone]}" d="${paths.outline}"/>`;
-}
-const line = (d, tone = "lo") => (d ? `<path class="${LINE[tone]}" d="${d}"/>` : "");
-const dots = (pts, r = 0.9, cls = "kd") => `<g class="${cls}">${pts.map(([x, y]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}"/>`).join("")}</g>`;
-const ellipseD = (cx, cy, r, z, n = 56) => poly(circle(cx, cy, r, z, n));
-const byDepth = (pts) => [...pts].sort((a, b) => k.depthOf([a[0], a[1], 0], P) - k.depthOf([b[0], b[1], 0], P));
+const { cam, at, f1, poly, circle, solid, line, dots, ellipseD, consts: baseConsts, SHADE } = drawWith(P);
 
 // ---- Counter (stone slab on a cabinet), backsplash with tiles ----
 function counter() {
@@ -314,31 +286,11 @@ function still() {
 }
 
 // ---- Page ----
-const origin = at([0, 0, 0]);
-const consts = {
-  O: [+origin[0].toFixed(3), +origin[1].toFixed(3)],
-  K: +cam.k.toFixed(5),
-  SA: +cam.sinA.toFixed(5),
-  CA: +cam.cosA.toFixed(5),
-  SE: +cam.sinE.toFixed(5),
-  CE: +cam.cosE.toFixed(5),
-  W,
-  H,
-  BX: BOWL.cx,
-  BY: BOWL.cy,
-  RIM,
-  FLOOR_R,
-  DEPTH,
-  ZR,
-  LIP,
-  HOLE,
-  AER: AERATOR.map((v) => +v.toFixed(2)),
-  REST: [70, 128],
-};
+const p = "sink";
+const part = (id, name, inner) => partOf(p, id, name, inner);
+const clip = ellipseD(BOWL.cx, BOWL.cy, RIM, ZR, 96);
 
-const part = (id, name, inner) => `<g id="sink-p-${id}" data-part="${id}" tabindex="0" role="button" aria-label="${name}">${inner}</g>`;
-
-const backSvg = [
+const back = [
   `<g class="ks">${counter()}${splash()}</g>`,
   part("basin", "Basin", flange() + `<g clip-path="url(#sink-clip)">${bowlInside()}</g>`),
   `<g clip-path="url(#sink-clip)">`,
@@ -352,7 +304,7 @@ const backSvg = [
   `<g class="ks">${soap()}${sponge()}${stopper()}</g>`,
 ].join("\n");
 
-const frontSvg = [
+const front = [
   `<g clip-path="url(#sink-clip)"><g id="sink-cork" style="display:none">${cork()}</g></g>`,
   `<g class="ks"><g id="sink-cork-rest">${cork()}</g></g>`,
   part("inflow", "Water coming in", `<path id="sink-stream" class="st" d=""/><path id="sink-stream2" class="st2" d=""/><path id="sink-splash" class="sp" d=""/>`),
@@ -360,7 +312,6 @@ const frontSvg = [
   `<path id="sink-ghost" class="gh" d=""/>`,
 ].join("\n");
 
-const clip = ellipseD(BOWL.cx, BOWL.cy, RIM, ZR, 96);
 // The shader's camera distance is chosen so its shadow (impact radius about 2.6) is the drain lip's size.
 const DIST = (1.7 * 2.6) / (LIP / (RIM * cam.sinE));
 const disc = ((1.7 * 7.2) / DIST) * RIM * cam.sinE;
@@ -370,113 +321,75 @@ const ghosts = {
   "drain-lip": ellipseD(BOWL.cx, BOWL.cy, LIP, ZR),
   drain: ellipseD(BOWL.cx, BOWL.cy, LIP / 2.6, ZR),
 };
-consts.DIST = +DIST.toFixed(3);
+for (const key of Object.keys(ghosts)) ghosts[key] = compact(ghosts[key]);
 
 // The black hole's window: the opening's box in drawing units, and where the drain sits in it.
-const openBox = (() => {
+const box = (() => {
   const pts = circle(BOWL.cx, BOWL.cy, RIM, ZR, 180).map(at);
-  const xs = pts.map((p) => p[0]);
-  const ys = pts.map((p) => p[1]);
+  const xs = pts.map((q) => q[0]);
+  const ys = pts.map((q) => q[1]);
   const d = at([BOWL.cx, BOWL.cy, ZR]);
   return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), dx: d[0], dy: d[1] };
 })();
-consts.BOX = Object.fromEntries(Object.entries(openBox).map(([key, v]) => [key, +v.toFixed(2)]));
-consts.GHOST = ghosts;
+// On a phone the view closes in on the bowl and the tap, so the parts stay big.
+const narrow = (() => {
+  const w = Math.min(W, box.w * 1.75);
+  const h = Math.min(H, w * 0.86);
+  const x = Math.max(0, Math.min(W - w, box.x + box.w / 2 - w / 2));
+  const y = Math.max(0, Math.min(H - h, box.y + box.h * 0.12 - h / 2));
+  return [x, y, w, h].map((v) => +v.toFixed(1));
+})();
 
-// Path data written short: one absolute move per subpath, then relative steps with implied line commands, from
-// coordinates rounded to 0.1 first (so rounding never drifts). Same shapes, about half the text.
-const num = (v) => {
-  const t = (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, "").replace(/^(-?)0\./, "$1.");
-  return t === "-0" ? "0" : t;
+// Where each part's tag sits on the picture: a point in drawing units and the side the tag goes on.
+const tags = (list) => Object.fromEntries(Object.entries(list).map(([id, [pt, side]]) => [id, [...at(pt).map((v) => +v.toFixed(1)), side]]));
+
+const consts = {
+  ...baseConsts(W, H),
+  BX: BOWL.cx,
+  BY: BOWL.cy,
+  RIM,
+  FLOOR_R,
+  DEPTH,
+  ZR,
+  LIP,
+  HOLE,
+  AER: AERATOR.map((v) => +v.toFixed(2)),
+  REST: [70, 128],
+  NARROW: narrow,
+  DIST: +DIST.toFixed(3),
+  BOX: Object.fromEntries(Object.entries(box).map(([key, v]) => [key, +v.toFixed(2)])),
+  GHOST: ghosts,
+  TAG: tags({
+    tap: [[TAP.x, TAP.y, 58], "l"],
+    inflow: [[AERATOR[0] + 1, AERATOR[1], AERATOR[2] - 22], "r"],
+    basin: [[BOWL.cx + RIM * Math.cos(Math.PI * 0.62), BOWL.cy + RIM * Math.sin(Math.PI * 0.62), ZR], "l"],
+    swirl: [[BOWL.cx + 34 * Math.cos(-1.1), BOWL.cy + 34 * Math.sin(-1.1), ZR], "r"],
+    "drain-lip": [[BOWL.cx + LIP, BOWL.cy - LIP, ZR], "r"],
+    drain: [[BOWL.cx, BOWL.cy, ZR], "b"],
+  }),
 };
-function compact(d) {
-  let out = "";
-  let px = 0;
-  let py = 0;
-  for (const [, cmd, args] of d.matchAll(/([MLZ])([^MLZ]*)/g)) {
-    if (cmd === "Z") { out += "z"; continue; }
-    const [x, y] = args.trim().split(/[ ,]+/).map((v) => Math.round(Number(v) * 10) / 10);
-    if (cmd === "M") { out += `M${num(x)} ${num(y)}l`; }
-    else { const dx = x - px; const dy = y - py; out += (out.endsWith("l") ? "" : " ") + `${num(dx)}${num(dy).startsWith("-") ? "" : " "}${num(dy)}`; }
-    px = x;
-    py = y;
-  }
-  // A number that already has a point ends where the next ".5" starts, so that space can go too.
-  let prev;
-  out = out.replace(/l(?=z|M|$)/g, "").replace(/ -/g, "-");
-  do { prev = out; out = out.replace(/(\.\d+) (?=\.)/g, "$1"); } while (out !== prev);
-  return out;
-}
-for (const key of Object.keys(ghosts)) ghosts[key] = compact(ghosts[key]);
 
-const css = readFileSync(path.join(here, "sink-style.css"), "utf8").trim();
-const live = readFileSync(path.join(here, "sink-live.js"), "utf8").replace("/*CONSTS*/", `var G=${JSON.stringify(consts)};`).trim();
-
-const BTN = "height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px";
-const CHIP = "height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px";
-const LAYER = "height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px";
-
-const chips = [
-  ["tap", "Tap"],
-  ["inflow", "Water coming in"],
-  ["basin", "Basin"],
-  ["swirl", "Swirl"],
-  ["drain-lip", "Drain lip"],
-  ["drain", "Drain"],
-];
-
-const html = `<div id="sink">
-<style>
-${css}
-</style>
-<!-- The black hole layer: shader from github.com/kartikkabadi/blackhole (MIT), trimmed. Licence: licences/sink-blackhole-MIT.txt. -->
-<div id="sink-fig" style="position:relative">
-<svg id="sink-back" style="display:block;width:100%;height:auto" role="img" aria-label="A kitchen sink seen from above: a tap pours water into a round basin, and the water swirls down a drain">
-<defs><clipPath id="sink-clip"><path d="${clip}"/></clipPath></defs>
-${backSvg}
-</svg>
-<canvas id="sink-gl" style="display:none;position:absolute;pointer-events:none"></canvas>
-<svg id="sink-front" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">
-${frontSvg}
-</svg>
-</div>
-<div id="sink-layers" role="radiogroup" aria-label="Layer" style="display:flex;gap:4px;padding:3px;margin:8px 0 6px;border:1px solid var(--border);border-radius:10px">
-<button type="button" id="sink-l-every" role="radio" aria-checked="true" data-layer="every" style="${LAYER}">Everyday</button>
-<button type="button" id="sink-l-real" role="radio" aria-checked="false" data-layer="real" style="${LAYER}">Real thing</button>
-<button type="button" id="sink-l-both" role="radio" aria-checked="false" data-layer="both" style="${LAYER}">Both</button>
-</div>
-<div id="sink-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">
-${chips.map(([id, name]) => `<button type="button" id="sink-c-${id}" data-part="${id}" style="${CHIP}">${name}</button>`).join("\n")}
-</div>
-<div id="sink-panel" style="display:none;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:14px">
-<strong id="sink-pn" style="color:var(--text)"></strong>
-<p id="sink-pe" style="margin:2px 0 0"></p>
-<p id="sink-pr" style="margin:2px 0 0;color:var(--text)"></p>
-<p id="sink-ph" style="margin:2px 0 0;color:var(--bad-text)"></p>
-</div>
-<div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)">
-<label for="sink-in" style="white-space:nowrap;min-width:72px">Water in</label>
-<input type="range" id="sink-in" min="0" max="10" step="1" value="6" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
-<strong id="sink-in-out" style="color:var(--text);min-width:20px">6</strong></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<button type="button" id="sink-play" style="${BTN}">Play</button>
-<button type="button" id="sink-drop" style="${BTN}">Drop a cork</button>
-</div>
-<p id="sink-read" aria-live="polite" style="font-size:14px;color:var(--muted);margin:6px 0 0"></p>
-<div id="sink-breaks" style="display:none;margin:6px 0 0;font-size:14px;color:var(--muted)">
+writeScene({
+  id: "sink",
+  prefix: p,
+  label: "A kitchen sink seen from above: a tap pours water into a round basin, and the water swirls down a drain",
+  comment: "The black hole layer: shader from github.com/kartikkabadi/blackhole (MIT), trimmed. Licence: licences/sink-blackhole-MIT.txt.",
+  defs: `<clipPath id="sink-clip"><path d="${clip}"/></clipPath>`,
+  back,
+  between: `<canvas id="sink-gl" style="display:none;position:absolute;pointer-events:none"></canvas>\n`,
+  front,
+  parts: [["tap", "Tap"], ["inflow", "Water coming in"], ["basin", "Basin"], ["swirl", "Swirl"], ["drain-lip", "Drain lip"], ["drain", "Drain"]],
+  sliders: [{ id: "in", label: "Water in", min: 0, max: 10, value: 6 }],
+  buttons: [["play", "Play"], ["drop", "Drop a cork"]],
+  after: `<div id="sink-breaks" style="display:none;margin:6px 0 0;font-size:14px;color:var(--muted)">
 <strong style="color:var(--text)">Where the sink breaks</strong>
 <ul style="margin:2px 0 0;padding-left:18px">
 <li>A drain empties somewhere; a black hole keeps everything it takes in.</li>
 <li>Far away, a black hole pulls like any star of the same mass: it does not suck harder.</li>
 <li>Water is pushed round by the water behind it; the disc is held in orbit by gravity.</li>
 </ul></div>
-</div>
-<script>
-${live}
-</script>
-`;
-
-const out = path.join(here, "..", "drawings", "sink.html");
-const small = html.replace(/ d="([MLZ][^"]*)"/g, (_, d) => ` d="${compact(d)}"`);
-writeFileSync(out, small);
-console.log(`wrote ${path.relative(process.cwd(), out)}: ${small.length} bytes`);
+`,
+  consts,
+  live: "sink-live.js",
+  css: "sink-style.css",
+});
