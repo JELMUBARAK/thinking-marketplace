@@ -145,9 +145,8 @@ export function compact(d) {
 export const partOf = (prefix, id, name, inner) =>
   `<g id="${prefix}-p-${id}" data-part="${id}" tabindex="0" role="button" aria-label="${name}">${inner}</g>`;
 
-const BTN = "height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px";
-const CHIP = "height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px";
-const LAYER = "height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px";
+// The buttons, chips and layer switch take their base look from classes in scene-style.css (k-btn, k-chip, k-lay), not
+// inline styles: an inline style would beat the selected-state rules there and the selection would not show.
 
 /**
  * Writes drawings/<id>.html.
@@ -187,12 +186,12 @@ ${scene.parts.map(([part]) => `<span id="${p}-t-${part}" class="tg" style="displ
 </div>
 </div>
 ${scene.under ?? ""}<div id="${p}-layers" role="radiogroup" aria-label="Layer" style="display:flex;gap:4px;padding:3px;margin:8px 0 6px;border:1px solid var(--border);border-radius:10px">
-<button type="button" id="${p}-l-every" role="radio" aria-checked="true" data-layer="every" style="${LAYER}">Everyday</button>
-<button type="button" id="${p}-l-real" role="radio" aria-checked="false" data-layer="real" style="${LAYER}">Real thing</button>
-<button type="button" id="${p}-l-both" role="radio" aria-checked="false" data-layer="both" style="${LAYER}">Both</button>
+<button type="button" id="${p}-l-every" role="radio" aria-checked="true" data-layer="every" class="k-lay">Everyday</button>
+<button type="button" id="${p}-l-real" role="radio" aria-checked="false" data-layer="real" class="k-lay">Real thing</button>
+<button type="button" id="${p}-l-both" role="radio" aria-checked="false" data-layer="both" class="k-lay">Both</button>
 </div>
 <div id="${p}-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">
-${scene.parts.map(([part, name]) => `<button type="button" id="${p}-c-${part}" data-part="${part}" style="${CHIP}">${name}</button>`).join("\n")}
+${scene.parts.map(([part, name]) => `<button type="button" id="${p}-c-${part}" data-part="${part}" class="k-chip">${name}</button>`).join("\n")}
 </div>
 <div id="${p}-panel" style="display:none;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:14px">
 <strong id="${p}-pn" style="color:var(--text)"></strong>
@@ -202,7 +201,7 @@ ${scene.parts.map(([part, name]) => `<button type="button" id="${p}-c-${part}" d
 </div>
 ${sliders}
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-${scene.buttons.map(([b, text]) => `<button type="button" id="${p}-${b}" style="${BTN}">${text}</button>`).join("\n")}
+${scene.buttons.map(([b, text]) => `<button type="button" id="${p}-${b}" class="k-btn">${text}</button>`).join("\n")}
 </div>
 <p id="${p}-read" aria-live="polite" style="font-size:14px;color:var(--muted);margin:6px 0 0"></p>
 ${scene.after ?? ""}</div>

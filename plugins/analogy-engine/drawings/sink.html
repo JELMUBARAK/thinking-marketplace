@@ -35,7 +35,11 @@
 #sink g[data-part][data-on]{transform:translateY(-3px)}
 #sink g[data-part][data-on] .kh,#sink g[data-part][data-on] .km,#sink g[data-part][data-on] .kl{stroke:var(--node-line);stroke-width:1.6}
 #sink g[data-part]:focus-visible .kf{stroke:var(--node-line);stroke-width:2}
+#sink g[data-part]:focus-visible{filter:drop-shadow(0 0 1.5px var(--node-line)) drop-shadow(0 0 1.5px var(--node-line))}
 #sink [data-layer="real"] .wa{fill:color-mix(in srgb,var(--text) 80%,var(--card))}
+#sink .k-btn{height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px}
+#sink .k-chip{height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px}
+#sink .k-lay{height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px}
 #sink button[aria-checked="true"]{background:var(--node);color:var(--node-text);font-weight:600}
 #sink button[data-on]{border-color:var(--node-line);background:var(--node);color:var(--node-text)}
 #sink button:focus-visible,#sink input:focus-visible{outline:2px solid var(--node-line);outline-offset:2px}
@@ -45,6 +49,7 @@
 #sink [data-dim] .tg:not([data-on]){opacity:.45}
 #sink .tg[data-num]{min-width:26px;height:26px;padding:0;border-radius:13px;text-align:center;line-height:24px;font-weight:600;background:var(--node);color:var(--node-text)}
 #sink .tg[data-num][data-bad]{background:var(--card);color:var(--bad-text)}
+#sink #sink-water,#sink #sink-still{pointer-events:none}
 #sink .sw{fill:none;stroke:var(--node-line);stroke-width:1.3;stroke-opacity:.55}
 #sink .sh{fill:none;stroke:var(--card);stroke-width:1;stroke-opacity:.8}
 #sink .dm{fill:var(--node-line);fill-opacity:.3}
@@ -67,7 +72,34 @@
 #sink [data-layer="real"] .sw{stroke:var(--warn);stroke-opacity:.9}
 #sink [data-layer="real"] .dm{fill:var(--text);fill-opacity:1}
 </style>
-<!-- The black hole layer: shader from github.com/kartikkabadi/blackhole (MIT), trimmed. Licence: licences/sink-blackhole-MIT.txt. -->
+<!-- The black hole layer: shader from github.com/kartikkabadi/blackhole (MIT), trimmed. Licence file: licences/sink-blackhole-MIT.txt
+The black hole layer in sink.html uses a trimmed copy of the WebGL fragment shader from
+github.com/kartikkabadi/blackhole (index.html, commit 524af127e7a7a733f244f14d805a82398dcc1a1e), under the MIT licence below.
+Changes: the page, drag, zoom and error handler were removed; the ray loop runs 80 steps instead of 160 with a
+longer step; the view is centred on the sink's drain opening; the vignette was dropped.
+
+MIT License
+
+Copyright (c) 2026 Kartik Kabadi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
 <div id="sink-fig" style="position:relative">
 <svg id="sink-back" data-view style="display:block;width:100%;height:auto" role="img" aria-label="A kitchen sink seen from above: a tap pours water into a round basin, and the water swirls down a drain">
 <defs><clipPath id="sink-clip"><path d="M345.4 273.9l-5.3 1.4-5.4 1.2-5.6 1-5.6.8-5.7.5-5.8.3-5.8.1-5.7-.2-5.8-.5-5.6-.7-5.6-.9-5.5-1.1-5.4-1.4-5.2-1.6-5-1.9-4.9-2-4.6-2.2-4.4-2.4-4.1-2.6-3.8-2.8-3.6-2.9-3.3-3.1-2.9-3.2-2.6-3.3-2.3-3.4-1.9-3.5-1.6-3.6-1.1-3.6-.9-3.7-.4-3.7-.1-3.7.4-3.7.6-3.7 1.1-3.6 1.4-3.6 1.8-3.5 2.2-3.5 2.5-3.3 2.8-3.3 3.2-3.1 3.4-2.9 3.8-2.9 4-2.6 4.3-2.5 4.6-2.3 4.7-2.1 5-1.9 5.2-1.7 5.3-1.4 5.4-1.2 5.6-1 5.6-.8 5.8-.5 5.7-.3 5.8-.1 5.7.3 5.8.4 5.7.7 5.5.9 5.5 1.2 5.4 1.3 5.2 1.6 5 1.9 4.9 2 4.6 2.2 4.4 2.4 4.1 2.6 3.9 2.8 3.5 2.9 3.3 3.1 2.9 3.2 2.6 3.3 2.3 3.4 1.9 3.5 1.6 3.6 1.2 3.6.8 3.7.4 3.7.1 3.7-.3 3.7-.7 3.7-1.1 3.6-1.4 3.6-1.8 3.6-2.2 3.4-2.5 3.3-2.8 3.3-3.2 3.1-3.4 3-3.8 2.8-4 2.6-4.3 2.5-4.6 2.3-4.7 2.1-5 1.9z"/></clipPath></defs>
@@ -96,17 +128,17 @@
 </div>
 </div>
 <div id="sink-layers" role="radiogroup" aria-label="Layer" style="display:flex;gap:4px;padding:3px;margin:8px 0 6px;border:1px solid var(--border);border-radius:10px">
-<button type="button" id="sink-l-every" role="radio" aria-checked="true" data-layer="every" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Everyday</button>
-<button type="button" id="sink-l-real" role="radio" aria-checked="false" data-layer="real" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Real thing</button>
-<button type="button" id="sink-l-both" role="radio" aria-checked="false" data-layer="both" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Both</button>
+<button type="button" id="sink-l-every" role="radio" aria-checked="true" data-layer="every" class="k-lay">Everyday</button>
+<button type="button" id="sink-l-real" role="radio" aria-checked="false" data-layer="real" class="k-lay">Real thing</button>
+<button type="button" id="sink-l-both" role="radio" aria-checked="false" data-layer="both" class="k-lay">Both</button>
 </div>
 <div id="sink-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">
-<button type="button" id="sink-c-tap" data-part="tap" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Tap</button>
-<button type="button" id="sink-c-inflow" data-part="inflow" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Water coming in</button>
-<button type="button" id="sink-c-basin" data-part="basin" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Basin</button>
-<button type="button" id="sink-c-swirl" data-part="swirl" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Swirl</button>
-<button type="button" id="sink-c-drain-lip" data-part="drain-lip" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Drain lip</button>
-<button type="button" id="sink-c-drain" data-part="drain" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Drain</button>
+<button type="button" id="sink-c-tap" data-part="tap" class="k-chip">Tap</button>
+<button type="button" id="sink-c-inflow" data-part="inflow" class="k-chip">Water coming in</button>
+<button type="button" id="sink-c-basin" data-part="basin" class="k-chip">Basin</button>
+<button type="button" id="sink-c-swirl" data-part="swirl" class="k-chip">Swirl</button>
+<button type="button" id="sink-c-drain-lip" data-part="drain-lip" class="k-chip">Drain lip</button>
+<button type="button" id="sink-c-drain" data-part="drain" class="k-chip">Drain</button>
 </div>
 <div id="sink-panel" style="display:none;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:14px">
 <strong id="sink-pn" style="color:var(--text)"></strong>
@@ -119,8 +151,8 @@
 <input type="range" id="sink-in" min="0" max="10" step="1" value="6" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
 <strong id="sink-in-out" style="color:var(--text);min-width:20px">6</strong></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<button type="button" id="sink-play" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px">Play</button>
-<button type="button" id="sink-drop" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px">Drop a cork</button>
+<button type="button" id="sink-play" class="k-btn">Play</button>
+<button type="button" id="sink-drop" class="k-btn">Drop a cork</button>
 </div>
 <p id="sink-read" aria-live="polite" style="font-size:14px;color:var(--muted);margin:6px 0 0"></p>
 <div id="sink-breaks" style="display:none;margin:6px 0 0;font-size:14px;color:var(--muted)">

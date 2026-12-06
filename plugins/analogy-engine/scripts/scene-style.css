@@ -33,7 +33,11 @@
 #SCENE g[data-part][data-on]{transform:translateY(-3px)}
 #SCENE g[data-part][data-on] .kh,#SCENE g[data-part][data-on] .km,#SCENE g[data-part][data-on] .kl{stroke:var(--node-line);stroke-width:1.6}
 #SCENE g[data-part]:focus-visible .kf{stroke:var(--node-line);stroke-width:2}
+#SCENE g[data-part]:focus-visible{filter:drop-shadow(0 0 1.5px var(--node-line)) drop-shadow(0 0 1.5px var(--node-line))}
 #SCENE [data-layer="real"] .wa{fill:color-mix(in srgb,var(--text) 80%,var(--card))}
+#SCENE .k-btn{height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px}
+#SCENE .k-chip{height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px}
+#SCENE .k-lay{height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px}
 #SCENE button[aria-checked="true"]{background:var(--node);color:var(--node-text);font-weight:600}
 #SCENE button[data-on]{border-color:var(--node-line);background:var(--node);color:var(--node-text)}
 #SCENE button:focus-visible,#SCENE input:focus-visible{outline:2px solid var(--node-line);outline-offset:2px}

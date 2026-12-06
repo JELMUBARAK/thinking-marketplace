@@ -8,6 +8,7 @@
 #th .ld[data-lit]{fill:var(--bad-line)}
 #th .ms{fill:none;stroke:var(--bad-line);stroke-linecap:round}
 #th .air{fill:var(--warn);fill-opacity:0}
+#th g[data-part]:focus-visible .air{stroke:var(--node-line);stroke-width:2}
 #th .sm{fill:var(--node-line);stroke:var(--card);stroke-width:.5}
 #th g[data-part][data-on] .ms,#th g[data-part][data-on] .pE{stroke:var(--node-line)}
 #th g[data-part][data-on] .air{stroke:var(--node-line);stroke-width:1.6}

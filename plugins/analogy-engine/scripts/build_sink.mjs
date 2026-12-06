@@ -8,6 +8,7 @@
 // any other colour. The live script is scripts/sink-live.js; the black hole shader inside it comes from
 // github.com/kartikkabadi/blackhole (MIT, licence in drawings/licences/sink-blackhole-MIT.txt).
 
+import { readFileSync } from "node:fs";
 import { compact, drawWith, k, partOf, writeScene } from "./scene-build.mjs";
 
 // ---- World (units of about 3 mm; x toward the viewer, y across, z up) ----
@@ -373,7 +374,8 @@ writeScene({
   id: "sink",
   prefix: p,
   label: "A kitchen sink seen from above: a tap pours water into a round basin, and the water swirls down a drain",
-  comment: "The black hole layer: shader from github.com/kartikkabadi/blackhole (MIT), trimmed. Licence: licences/sink-blackhole-MIT.txt.",
+  // The page carries the whole MIT notice (copyright and permission text), so a copy of the page alone still complies.
+  comment: `The black hole layer: shader from github.com/kartikkabadi/blackhole (MIT), trimmed. Licence file: licences/sink-blackhole-MIT.txt\n${readFileSync(new URL("../drawings/licences/sink-blackhole-MIT.txt", import.meta.url), "utf8").replace(/\r\n?/g, "\n").trim()}\n`,
   defs: `<clipPath id="sink-clip"><path d="${clip}"/></clipPath>`,
   back,
   between: `<canvas id="sink-gl" style="display:none;position:absolute;pointer-events:none"></canvas>\n`,

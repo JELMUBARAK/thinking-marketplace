@@ -35,7 +35,11 @@
 #q g[data-part][data-on]{transform:translateY(-3px)}
 #q g[data-part][data-on] .kh,#q g[data-part][data-on] .km,#q g[data-part][data-on] .kl{stroke:var(--node-line);stroke-width:1.6}
 #q g[data-part]:focus-visible .kf{stroke:var(--node-line);stroke-width:2}
+#q g[data-part]:focus-visible{filter:drop-shadow(0 0 1.5px var(--node-line)) drop-shadow(0 0 1.5px var(--node-line))}
 #q [data-layer="real"] .wa{fill:color-mix(in srgb,var(--text) 80%,var(--card))}
+#q .k-btn{height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px}
+#q .k-chip{height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px}
+#q .k-lay{height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px}
 #q button[aria-checked="true"]{background:var(--node);color:var(--node-text);font-weight:600}
 #q button[data-on]{border-color:var(--node-line);background:var(--node);color:var(--node-text)}
 #q button:focus-visible,#q input:focus-visible{outline:2px solid var(--node-line);outline-offset:2px}
@@ -75,17 +79,17 @@
 <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 0;font-size:13px;color:var(--muted)">
 <span id="q-vals" style="color:var(--text)"></span><span id="q-clock"></span></div>
 <div id="q-layers" role="radiogroup" aria-label="Layer" style="display:flex;gap:4px;padding:3px;margin:8px 0 6px;border:1px solid var(--border);border-radius:10px">
-<button type="button" id="q-l-every" role="radio" aria-checked="true" data-layer="every" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Everyday</button>
-<button type="button" id="q-l-real" role="radio" aria-checked="false" data-layer="real" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Real thing</button>
-<button type="button" id="q-l-both" role="radio" aria-checked="false" data-layer="both" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Both</button>
+<button type="button" id="q-l-every" role="radio" aria-checked="true" data-layer="every" class="k-lay">Everyday</button>
+<button type="button" id="q-l-real" role="radio" aria-checked="false" data-layer="real" class="k-lay">Real thing</button>
+<button type="button" id="q-l-both" role="radio" aria-checked="false" data-layer="both" class="k-lay">Both</button>
 </div>
 <div id="q-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">
-<button type="button" id="q-c-door" data-part="door" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Door</button>
-<button type="button" id="q-c-line" data-part="line" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Waiting line</button>
-<button type="button" id="q-c-rope" data-part="rope" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Rope barrier</button>
-<button type="button" id="q-c-desk" data-part="desk" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Counter</button>
-<button type="button" id="q-c-clerk" data-part="clerk" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Clerk</button>
-<button type="button" id="q-c-sign" data-part="sign" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Now serving sign</button>
+<button type="button" id="q-c-door" data-part="door" class="k-chip">Door</button>
+<button type="button" id="q-c-line" data-part="line" class="k-chip">Waiting line</button>
+<button type="button" id="q-c-rope" data-part="rope" class="k-chip">Rope barrier</button>
+<button type="button" id="q-c-desk" data-part="desk" class="k-chip">Counter</button>
+<button type="button" id="q-c-clerk" data-part="clerk" class="k-chip">Clerk</button>
+<button type="button" id="q-c-sign" data-part="sign" class="k-chip">Now serving sign</button>
 </div>
 <div id="q-panel" style="display:none;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:14px">
 <strong id="q-pn" style="color:var(--text)"></strong>
@@ -102,7 +106,7 @@
 <input type="range" id="q-srv" min="1" max="12" step="1" value="8" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
 <strong id="q-srv-out" style="color:var(--text);min-width:20px">8</strong></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<button type="button" id="q-play" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px">Play</button>
+<button type="button" id="q-play" class="k-btn">Play</button>
 </div>
 <p id="q-read" aria-live="polite" style="font-size:14px;color:var(--muted);margin:6px 0 0"></p>
 </div>

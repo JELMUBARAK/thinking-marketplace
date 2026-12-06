@@ -35,7 +35,11 @@
 #lb g[data-part][data-on]{transform:translateY(-3px)}
 #lb g[data-part][data-on] .kh,#lb g[data-part][data-on] .km,#lb g[data-part][data-on] .kl{stroke:var(--node-line);stroke-width:1.6}
 #lb g[data-part]:focus-visible .kf{stroke:var(--node-line);stroke-width:2}
+#lb g[data-part]:focus-visible{filter:drop-shadow(0 0 1.5px var(--node-line)) drop-shadow(0 0 1.5px var(--node-line))}
 #lb [data-layer="real"] .wa{fill:color-mix(in srgb,var(--text) 80%,var(--card))}
+#lb .k-btn{height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px}
+#lb .k-chip{height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px}
+#lb .k-lay{height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px}
 #lb button[aria-checked="true"]{background:var(--node);color:var(--node-text);font-weight:600}
 #lb button[data-on]{border-color:var(--node-line);background:var(--node);color:var(--node-text)}
 #lb button:focus-visible,#lb input:focus-visible{outline:2px solid var(--node-line);outline-offset:2px}
@@ -77,17 +81,17 @@
 <svg id="lb-trace" style="display:block;margin:4px 0 2px" aria-hidden="true"><rect id="lb-tr-box" x="1" y="1" rx="4" fill="var(--card)" stroke="var(--border)" stroke-width="1"/><line id="lb-tr-steady" stroke="var(--base-line)" stroke-width="1.5" stroke-dasharray="5 4"/><path id="lb-tr-line" fill="none" stroke="var(--node-line)" stroke-width="2" d=""/></svg>
 <span id="lb-tr-cap"></span></div>
 <div id="lb-layers" role="radiogroup" aria-label="Layer" style="display:flex;gap:4px;padding:3px;margin:8px 0 6px;border:1px solid var(--border);border-radius:10px">
-<button type="button" id="lb-l-every" role="radio" aria-checked="true" data-layer="every" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Everyday</button>
-<button type="button" id="lb-l-real" role="radio" aria-checked="false" data-layer="real" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Real thing</button>
-<button type="button" id="lb-l-both" role="radio" aria-checked="false" data-layer="both" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Both</button>
+<button type="button" id="lb-l-every" role="radio" aria-checked="true" data-layer="every" class="k-lay">Everyday</button>
+<button type="button" id="lb-l-real" role="radio" aria-checked="false" data-layer="real" class="k-lay">Real thing</button>
+<button type="button" id="lb-l-both" role="radio" aria-checked="false" data-layer="both" class="k-lay">Both</button>
 </div>
 <div id="lb-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">
-<button type="button" id="lb-c-tap" data-part="tap" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Tap</button>
-<button type="button" id="lb-c-inflow" data-part="inflow" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Water coming in</button>
-<button type="button" id="lb-c-bucket" data-part="bucket" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Bucket</button>
-<button type="button" id="lb-c-water" data-part="water" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Water level</button>
-<button type="button" id="lb-c-leak" data-part="leak" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Leak</button>
-<button type="button" id="lb-c-drain" data-part="drain" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Drain</button>
+<button type="button" id="lb-c-tap" data-part="tap" class="k-chip">Tap</button>
+<button type="button" id="lb-c-inflow" data-part="inflow" class="k-chip">Water coming in</button>
+<button type="button" id="lb-c-bucket" data-part="bucket" class="k-chip">Bucket</button>
+<button type="button" id="lb-c-water" data-part="water" class="k-chip">Water level</button>
+<button type="button" id="lb-c-leak" data-part="leak" class="k-chip">Leak</button>
+<button type="button" id="lb-c-drain" data-part="drain" class="k-chip">Drain</button>
 </div>
 <div id="lb-panel" style="display:none;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:14px">
 <strong id="lb-pn" style="color:var(--text)"></strong>
@@ -104,7 +108,7 @@
 <input type="range" id="lb-leak" min="1" max="10" step="1" value="4" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
 <strong id="lb-leak-out" style="color:var(--text);min-width:20px">4</strong></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<button type="button" id="lb-play" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px">Play</button>
+<button type="button" id="lb-play" class="k-btn">Play</button>
 </div>
 <p id="lb-read" aria-live="polite" style="font-size:14px;color:var(--muted);margin:6px 0 0"></p>
 </div>

@@ -35,7 +35,11 @@
 #cop g[data-part][data-on]{transform:translateY(-3px)}
 #cop g[data-part][data-on] .kh,#cop g[data-part][data-on] .km,#cop g[data-part][data-on] .kl{stroke:var(--node-line);stroke-width:1.6}
 #cop g[data-part]:focus-visible .kf{stroke:var(--node-line);stroke-width:2}
+#cop g[data-part]:focus-visible{filter:drop-shadow(0 0 1.5px var(--node-line)) drop-shadow(0 0 1.5px var(--node-line))}
 #cop [data-layer="real"] .wa{fill:color-mix(in srgb,var(--text) 80%,var(--card))}
+#cop .k-btn{height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px}
+#cop .k-chip{height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px}
+#cop .k-lay{height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px}
 #cop button[aria-checked="true"]{background:var(--node);color:var(--node-text);font-weight:600}
 #cop button[data-on]{border-color:var(--node-line);background:var(--node);color:var(--node-text)}
 #cop button:focus-visible,#cop input:focus-visible{outline:2px solid var(--node-line);outline-offset:2px}
@@ -71,17 +75,17 @@
 <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 0;font-size:13px;color:var(--muted)">
 <span id="cop-vals" style="color:var(--text)"></span><span id="cop-sizes"></span></div>
 <div id="cop-layers" role="radiogroup" aria-label="Layer" style="display:flex;gap:4px;padding:3px;margin:8px 0 6px;border:1px solid var(--border);border-radius:10px">
-<button type="button" id="cop-l-every" role="radio" aria-checked="true" data-layer="every" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Everyday</button>
-<button type="button" id="cop-l-real" role="radio" aria-checked="false" data-layer="real" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Real thing</button>
-<button type="button" id="cop-l-both" role="radio" aria-checked="false" data-layer="both" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Both</button>
+<button type="button" id="cop-l-every" role="radio" aria-checked="true" data-layer="every" class="k-lay">Everyday</button>
+<button type="button" id="cop-l-real" role="radio" aria-checked="false" data-layer="real" class="k-lay">Real thing</button>
+<button type="button" id="cop-l-both" role="radio" aria-checked="false" data-layer="both" class="k-lay">Both</button>
 </div>
 <div id="cop-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">
-<button type="button" id="cop-c-clerk" data-part="clerk" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Clerks</button>
-<button type="button" id="cop-c-notepad" data-part="notepad" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Notepads</button>
-<button type="button" id="cop-c-slip" data-part="slip" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Job slip</button>
-<button type="button" id="cop-c-answer" data-part="answer" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Answer</button>
-<button type="button" id="cop-c-desks" data-part="desks" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Desks</button>
-<button type="button" id="cop-c-board" data-part="board" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Desk board</button>
+<button type="button" id="cop-c-clerk" data-part="clerk" class="k-chip">Clerks</button>
+<button type="button" id="cop-c-notepad" data-part="notepad" class="k-chip">Notepads</button>
+<button type="button" id="cop-c-slip" data-part="slip" class="k-chip">Job slip</button>
+<button type="button" id="cop-c-answer" data-part="answer" class="k-chip">Answer</button>
+<button type="button" id="cop-c-desks" data-part="desks" class="k-chip">Desks</button>
+<button type="button" id="cop-c-board" data-part="board" class="k-chip">Desk board</button>
 </div>
 <div id="cop-panel" style="display:none;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:14px">
 <strong id="cop-pn" style="color:var(--text)"></strong>
@@ -94,7 +98,7 @@
 <input type="range" id="cop-n" min="1" max="7" step="1" value="4" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
 <strong id="cop-n-out" style="color:var(--text);min-width:20px">4</strong></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<button type="button" id="cop-play" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px">Play</button>
+<button type="button" id="cop-play" class="k-btn">Play</button>
 </div>
 <p id="cop-read" aria-live="polite" style="font-size:14px;color:var(--muted);margin:6px 0 0"></p>
 </div>

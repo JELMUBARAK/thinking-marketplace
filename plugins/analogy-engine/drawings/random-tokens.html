@@ -35,7 +35,11 @@
 #tok g[data-part][data-on]{transform:translateY(-3px)}
 #tok g[data-part][data-on] .kh,#tok g[data-part][data-on] .km,#tok g[data-part][data-on] .kl{stroke:var(--node-line);stroke-width:1.6}
 #tok g[data-part]:focus-visible .kf{stroke:var(--node-line);stroke-width:2}
+#tok g[data-part]:focus-visible{filter:drop-shadow(0 0 1.5px var(--node-line)) drop-shadow(0 0 1.5px var(--node-line))}
 #tok [data-layer="real"] .wa{fill:color-mix(in srgb,var(--text) 80%,var(--card))}
+#tok .k-btn{height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px}
+#tok .k-chip{height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px}
+#tok .k-lay{height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px}
 #tok button[aria-checked="true"]{background:var(--node);color:var(--node-text);font-weight:600}
 #tok button[data-on]{border-color:var(--node-line);background:var(--node);color:var(--node-text)}
 #tok button:focus-visible,#tok input:focus-visible{outline:2px solid var(--node-line);outline-offset:2px}
@@ -80,17 +84,17 @@
 <svg id="tok-trace" style="display:block;margin:4px 0 2px" aria-hidden="true"><rect id="tok-tr-box" x="1" y="1" rx="4" fill="var(--card)" stroke="var(--border)" stroke-width="1"/><line id="tok-tr-mid" stroke="var(--base-line)" stroke-width="1.5" stroke-dasharray="5 4"/><path id="tok-tr-line" fill="none" stroke="var(--node-line)" stroke-width="2" d=""/></svg>
 <span>Dashed: half on each side</span></div>
 <div id="tok-layers" role="radiogroup" aria-label="Layer" style="display:flex;gap:4px;padding:3px;margin:8px 0 6px;border:1px solid var(--border);border-radius:10px">
-<button type="button" id="tok-l-every" role="radio" aria-checked="true" data-layer="every" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Everyday</button>
-<button type="button" id="tok-l-real" role="radio" aria-checked="false" data-layer="real" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Real thing</button>
-<button type="button" id="tok-l-both" role="radio" aria-checked="false" data-layer="both" style="height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px">Both</button>
+<button type="button" id="tok-l-every" role="radio" aria-checked="true" data-layer="every" class="k-lay">Everyday</button>
+<button type="button" id="tok-l-real" role="radio" aria-checked="false" data-layer="real" class="k-lay">Real thing</button>
+<button type="button" id="tok-l-both" role="radio" aria-checked="false" data-layer="both" class="k-lay">Both</button>
 </div>
 <div id="tok-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">
-<button type="button" id="tok-c-tokens" data-part="tokens" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Tokens</button>
-<button type="button" id="tok-c-left" data-part="left" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Left half</button>
-<button type="button" id="tok-c-right" data-part="right" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Right half</button>
-<button type="button" id="tok-c-wall" data-part="wall" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Wall</button>
-<button type="button" id="tok-c-gap" data-part="gap" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Gap in the wall</button>
-<button type="button" id="tok-c-box" data-part="box" style="height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px">Box</button>
+<button type="button" id="tok-c-tokens" data-part="tokens" class="k-chip">Tokens</button>
+<button type="button" id="tok-c-left" data-part="left" class="k-chip">Left half</button>
+<button type="button" id="tok-c-right" data-part="right" class="k-chip">Right half</button>
+<button type="button" id="tok-c-wall" data-part="wall" class="k-chip">Wall</button>
+<button type="button" id="tok-c-gap" data-part="gap" class="k-chip">Gap in the wall</button>
+<button type="button" id="tok-c-box" data-part="box" class="k-chip">Box</button>
 </div>
 <div id="tok-panel" style="display:none;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:14px">
 <strong id="tok-pn" style="color:var(--text)"></strong>
@@ -103,8 +107,8 @@
 <input type="range" id="tok-n" min="4" max="200" step="1" value="60" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
 <strong id="tok-n-out" style="color:var(--text);min-width:20px">60</strong></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<button type="button" id="tok-play" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px">Play</button>
-<button type="button" id="tok-again" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px">Start again</button>
+<button type="button" id="tok-play" class="k-btn">Play</button>
+<button type="button" id="tok-again" class="k-btn">Start again</button>
 </div>
 <p id="tok-read" aria-live="polite" style="font-size:14px;color:var(--muted);margin:6px 0 0"></p>
 </div>
