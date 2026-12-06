@@ -214,7 +214,9 @@ ${live}
 </script>
 `;
   const out = path.join(here, "..", "drawings", `${id}.html`);
-  const small = html.replace(/ d="([MLZ][^"]*)"/g, (_, d) => ` d="${compact(d)}"`);
+  // Always LF: on a Windows checkout the shared CSS and kit come in with CRLF, git would store LF, and the studio keeps
+  // its copy byte for byte, so mixed endings here would make the two repos hold different files.
+  const small = html.replace(/ d="([MLZ][^"]*)"/g, (_, d) => ` d="${compact(d)}"`).replace(/\r\n?/g, "\n");
   writeFileSync(out, small);
   console.log(`wrote ${path.relative(process.cwd(), out)}: ${small.length} bytes`);
   return small;
