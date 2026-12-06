@@ -18,7 +18,7 @@ claude plugin install analogy-engine@thinking-tools
 
 Files go to `analogy-runs/` in the folder you started Claude in. Open `<concept>.card.html` for the learner card: the analogy, how it lines up, and where it breaks, with no scores. To redraw a card from a record: `python scripts/render_card.py <folder> <concept>`.
 
-Machines with a live scene are listed in `drawings/index.json` (chain of people, leaky bucket, thermostat, queue, random sharing of tokens). Add one as an HTML fragment in `drawings/` and list the machine-name fragments it serves; see Scenes below. About 3 agent calls and $0.80 per concept.
+Machines with a live scene are listed in `drawings/index.json` (chain of people, leaky bucket, thermostat, queue, random sharing of tokens, kitchen sink). Each entry is keyed by the scene id: `{ file, name, keys, parts, drawnFor }`, where `keys` are the machine-name fragments it serves, `parts` the ids of its tappable parts and `drawnFor` the concepts it has real-thing art for. Add one as an HTML fragment in `drawings/`; see Scenes below. About 3 agent calls and $0.80 per concept.
 
 ## Scenes
 
@@ -32,6 +32,7 @@ A scene is one HTML fragment with one root `<div id="prefix">`, an SVG, controls
 - Starts paused on a still frame that already teaches something. Motion uses `requestAnimationFrame` stepped by elapsed time (at most 0.1 s); random behaviour uses a fixed seed.
 - Pauses when off screen or the tab is hidden. With reduced motion the button reads "Show result" and jumps to the settled state.
 - No key may match two machines in `references/machines.md`.
+- Scenes with parts (the sink, `scripts/build_sink.mjs`): each part is an SVG group with `data-part`, focusable, with a chip under the scene; the card passes labels as `<script type="application/json" id="<prefix>-data">`, written with `textContent` only. Layers: Everyday, Real thing, Both. Code copied from elsewhere keeps its licence in `drawings/licences/`.
 
 ## Eval runs (scores that count)
 
