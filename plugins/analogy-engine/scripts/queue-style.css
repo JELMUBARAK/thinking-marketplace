@@ -1,0 +1,10 @@
+#q .qp{transition:opacity .35s}
+#q .lp{fill:color-mix(in srgb,var(--text) 30%,var(--card));transition:fill .2s}
+#q .lp[data-lit]{fill:var(--warn)}
+#q .sb{fill:none;stroke:color-mix(in srgb,var(--card) 25%,var(--text));stroke-linecap:round}
+#q .sw{fill:none;stroke:var(--card);stroke-opacity:.8}
+#q .br{fill:none;stroke:var(--node-line);stroke-linecap:round}
+#q .rp{fill:none;stroke:var(--bad-line);stroke-opacity:.75}
+#q .lf{fill:none;stroke:var(--back);stroke-opacity:.85}
+#q g[data-part][data-on] .rp{stroke:var(--node-line);stroke-opacity:1}
+#q [data-layer="real"] .rp{stroke:color-mix(in srgb,var(--text) 55%,var(--card))}

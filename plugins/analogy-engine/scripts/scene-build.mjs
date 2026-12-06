@@ -80,7 +80,21 @@ export function drawWith(P) {
     for (let i = 0; i < n; i++) if (facing[(i + n - 1) % n] !== facing[i]) outline.push(k.pathOf([top[i], bottom[i]]));
     return { fill: k.pathOf(hull([...top, ...bottom]), true), shades: shades.map((list) => list.join("")), top: k.pathOf(top, true), outline: outline.join(""), crease: crease.join("") };
   }
-  return { cam, at, f1, poly, circle, solid, line, dots, ellipseD, consts, frustum, SHADE, LINE };
+  /** A standing person (legs, coat, shoulders, round head) at floor point [x, y]; tone "w" for a darker one. The
+   * group gets class cls, so a scene can fade it in and out. */
+  function person([x, y], { id = "", tone = "k", cls = "qp" } = {}) {
+    let s = `<path class="kh0" d="${k.haloOf({ x: x - 4, y: y - 4, w: 8, d: 8, r: 4 }, 0, 0.2, P)}"/>`;
+    s += solid(frustum(x, y, 2.6, 0, 3.0, 9, 14), { tone: "mid", crease: "none" });
+    s += solid(frustum(x, y, 3.5, 9, 3.9, 17, 18), { tone: "mid", crease: "faint" });
+    s += solid(frustum(x, y, 3.9, 17, 2.4, 19.2, 18), { tone: "mid", crease: "none" });
+    const head = at([x, y, 22.2]);
+    const r = 2.7 * cam.k;
+    const lit = [head[0] - r * 0.28, head[1] - r * 0.3];
+    s += `<circle class="k1" cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="${r.toFixed(1)}"/><circle class="k3" cx="${lit[0].toFixed(1)}" cy="${lit[1].toFixed(1)}" r="${(r * 0.55).toFixed(1)}"/><circle class="km" cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="${r.toFixed(1)}"/>`;
+    if (tone === "w") s = s.replace(/class="k([0-3])"/g, 'class="w$1"');
+    return `<g${id ? ` id="${id}"` : ""} class="${cls}">${s}</g>`;
+  }
+  return { cam, at, f1, poly, circle, solid, line, dots, ellipseD, consts, frustum, person, SHADE, LINE };
 }
 
 /** Convex hull of screen points (monotone chain). */
