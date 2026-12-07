@@ -70,14 +70,15 @@
   return Math.min(0.9,0.3+0.3*crowd+0.35*press+(expect?0.2:0));
  }
  function drawBids(){
-  var e=eager(),j,ph;
-  for(j=0;j<pads.length;j++){ph=(time*0.55+j*0.381)%1;pads[j].style.opacity=ph<e?'1':'0';}
+  var e=eager(),j,ph,up;
+  // A lowered paddle takes no tap. Some paddle is always up, so the part itself stays.
+  for(j=0;j<pads.length;j++){ph=(time*0.55+j*0.381)%1;up=ph<e;pads[j].style.opacity=up?'1':'0';pads[j].style.pointerEvents=up?'':'none';}
   var strike=S.still()?false:(time%1.6)<0.18&&time>0.1;
   gUp.style.display=strike?'none':'';gDown.style.display=strike?'':'none';
  }
  function draw(){
   var g=+sGoods.value,shown=atRest()?target():price,ratio=100/shown;
-  for(i=0;i<lots.length;i++)lots[i].style.opacity=i<g?'1':'0';
+  for(i=0;i<lots.length;i++){lots[i].style.opacity=i<g?'1':'0';lots[i].style.pointerEvents=i<g?'':'none';}
   drawCash();drawBoard();drawBids();
   buys.setAttribute('d',S.poly([[G.BUYS[0],G.BUYS[1],G.BUYS[3]],[G.BUYS[0],G.BUYS[1]+(G.BUYS[2]-G.BUYS[1])*Math.min(1,ratio),G.BUYS[3]]],false));
   buys.setAttribute('data-share',f(Math.min(1,ratio)));

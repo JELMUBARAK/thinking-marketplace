@@ -24,6 +24,14 @@
   K.ring=function(cx,cy,r,z,n){var s='',i,a;for(i=0;i<n;i++){a=i/n*Math.PI*2;s+=(i?'L':'M')+K.pt(cx+r*Math.cos(a),cy+r*Math.sin(a),z);}return s+'Z';};
   K.poly=function(pts,closed){var s='',i;for(i=0;i<pts.length;i++)s+=(i?'L':'M')+K.pt(pts[i][0],pts[i][1],pts[i][2]);return s+(closed?'Z':'');};
   K.mark=function(el,on,name){if(!el)return;if(on)el.setAttribute(name||'data-on','');else el.removeAttribute(name||'data-on');};
+  // A part not drawn right now takes no tap and no tab stop and is not read out; its chip still works. A part that
+  // holds the focus is not hidden from screen readers while it does (browsers refuse that).
+  K.hide=function(p,on){
+   var g=$('p-'+p);
+   g.style.pointerEvents=on?'none':'';
+   g.setAttribute('tabindex',on?'-1':'0');
+   if(on&&g!==document.activeElement)g.setAttribute('aria-hidden','true');else g.removeAttribute('aria-hidden');
+  };
   // ---- Size: wide shows the whole drawing; narrow (a phone) may close in on a box the build names ----
   function view(Wd){
    if(Wd>=560||!G.NARROW)return {x:0,y:0,w:G.W,h:G.H};
@@ -79,7 +87,8 @@
   K.applyLayer=function(){
    fig.setAttribute('data-layer',K.layer);
    if(K.drawn)fig.setAttribute('data-drawn','');
-   [].forEach.call(layersBox.querySelectorAll('button'),function(b){b.setAttribute('aria-checked',b.getAttribute('data-layer')===K.layer?'true':'false');});
+   // One tab stop for the switch: the checked radio; the arrow keys move between them (see start).
+   [].forEach.call(layersBox.querySelectorAll('button'),function(b){var on=b.getAttribute('data-layer')===K.layer;b.setAttribute('aria-checked',on?'true':'false');b.setAttribute('tabindex',on?'0':'-1');});
    if(o.layered)o.layered();
    K.chips();K.showPart();K.draw();
   };
@@ -94,7 +103,7 @@
    });
   };
   K.showPart=function(){
-   o.parts.forEach(function(p){var on=p===K.sel;K.mark($('p-'+p),on);K.mark($('c-'+p),on);});
+   o.parts.forEach(function(p){var on=p===K.sel,c=$('c-'+p);K.mark($('p-'+p),on);K.mark(c,on);c.setAttribute('aria-pressed',on?'true':'false');});
    if(o.picked)o.picked(K.sel);
    K.mark(fig,!!K.sel,'data-dim');
    K.tags();
@@ -125,12 +134,23 @@
   };
   K.label=function(){btn.textContent=K.still()?'Show result':K.playing?'Pause':'Play';};
   K.settle=function(){o.settle();wasRest=true;};
-  // A control moved: words now; in reduced motion, jump straight to the result.
-  K.moved=function(){wasRest=o.atRest();if(K.still())K.settle();K.draw();K.say();};
+  // A control moved: words now; in reduced motion, jump straight to the result; paused, a scene with o.preview
+  // redraws its picture for the new settings without starting to play.
+  K.moved=function(){wasRest=o.atRest();if(K.still())K.settle();else if(!K.playing&&o.preview)o.preview();K.draw();K.say();};
   K.play=function(){K.playing=true;K.label();K.sync();};
   K.start=function(){
    btn.addEventListener('click',function(){if(K.still())K.settle();else K.playing=!K.playing;K.label();K.sync();K.draw();K.say();});
-   [].forEach.call(layersBox.querySelectorAll('button'),function(b){b.addEventListener('click',function(){K.layer=b.getAttribute('data-layer');K.applyLayer();K.say();});});
+   var radios=[].slice.call(layersBox.querySelectorAll('button')),
+    choose=function(b){K.layer=b.getAttribute('data-layer');K.applyLayer();K.say();};
+   radios.forEach(function(b,i){
+    b.addEventListener('click',function(){choose(b);});
+    // The radio group's keys: arrows move and select, wrapping; Home and End go to the first and last.
+    b.addEventListener('keydown',function(e){
+     var n=radios.length,k=e.key,j=k==='ArrowRight'||k==='ArrowDown'?(i+1)%n:k==='ArrowLeft'||k==='ArrowUp'?(i+n-1)%n:k==='Home'?0:k==='End'?n-1:-1;
+     if(j<0||e.altKey||e.ctrlKey||e.metaKey)return;
+     e.preventDefault();radios[j].focus();choose(radios[j]);
+    });
+   });
    o.parts.forEach(function(p){
     var g=$('p-'+p);
     g.addEventListener('click',function(){K.pick(p);});

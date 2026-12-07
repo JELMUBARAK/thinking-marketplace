@@ -1,4 +1,5 @@
 #sink #sink-water,#sink #sink-still{pointer-events:none}
+#sink #sink-p-inflow{pointer-events:auto}
 #sink .sw{fill:none;stroke:var(--node-line);stroke-width:1.3;stroke-opacity:.55}
 #sink .sh{fill:none;stroke:var(--card);stroke-width:1;stroke-opacity:.8}
 #sink .dm{fill:var(--node-line);fill-opacity:.3}

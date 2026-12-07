@@ -39,7 +39,7 @@
  function draw(){
   var p=plan(),at=where(p),pos=t/HOP,size;
   // Every clerk the job needs is at their desk; with too big a job the last one stands where no desk is.
-  for(i=0;i<=G.DESKS;i++)clerks[i].style.opacity=i<p.shown?'1':'0';
+  for(i=0;i<=G.DESKS;i++){clerks[i].style.opacity=i<p.shown?'1':'0';clerks[i].style.pointerEvents=i<p.shown?'':'none';}
   gap.style.display=p.over?'':'none';
   for(i=0;i<G.DESKS;i++){
    var used=i<p.shown,reached=used&&(t>0||p.end===0)&&i<=Math.min(p.down,Math.floor(pos)),
@@ -50,6 +50,9 @@
   // The slip going down is the smaller job: size n-1 leaving the first desk, n-2 the second, and so on.
   if(at&&at.going==='down'){size=p.n-at.hop-1;slip.setAttribute('d',card(at.hop,at.hop+1,at.frac,3.4+size*1.0,0));}else slip.setAttribute('d','');
   ans.setAttribute('d',at&&at.going==='back'?card(at.hop+1,at.hop,at.frac,4.2,2.5):'');
+  // Between hops there is no slip or answer to tap or tab to.
+  S.hide('slip',!(at&&at.going==='down'));
+  S.hide('answer',!(at&&at.going==='back'));
   var sizes=[];for(i=0;i<p.shown;i++)sizes.push(p.n-i);
   $('sizes').textContent='Job size at each desk: '+sizes.join(', ')+(p.over?' (no desk for the last)':'');
   $('vals').textContent=state(p,at);

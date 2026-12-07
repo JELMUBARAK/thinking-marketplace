@@ -56,13 +56,54 @@ def find_drawing(machine):
     except Exception:
         return None
     m = (machine or "").lower()
-    for scene in index.values():
+    for scene_id, scene in index.items():
         if any(k.lower() in m for k in scene.get("keys", [])):
             try:
-                return open(os.path.join(DRAWINGS, scene["file"]), encoding="utf-8").read()
+                markup = open(os.path.join(DRAWINGS, scene["file"]), encoding="utf-8").read()
             except Exception:
                 return None
+            return scene_id, scene, markup
     return None
+
+
+# What a scene's panels say, as plain data: the same shape and limits as the studio's card (sceneData).
+MAX_LABEL = 80
+SHORT_NAME = 40
+
+
+def clean_text(s):
+    return " ".join(str(s or "").split())
+
+
+def clip(s):
+    return s[:MAX_LABEL - 1] + "…" if len(s) > MAX_LABEL else s
+
+
+def scene_data(concept, rows, scene, rules):
+    known = set(scene.get("parts", []))
+    parts = []
+    for r in rows:
+        part = clean_text(r.get("part"))
+        if not part or part not in known or any(p["part"] == part for p in parts):
+            continue
+        name = clean_text(r.get("target"))
+        real = ((name if len(name) <= SHORT_NAME else "") or clean_text(r.get("plain")) or name
+                or rules.get(r.get("rule"), {}).get("rule", ""))
+        parts.append({"part": part,
+                      "everyday": clip(clean_text(r.get("source")) or clean_text(r.get("break")) or part),
+                      "real": clip(real),
+                      "holds": not clean_text(r.get("break")) and r.get("source") is not None})
+    wanted = clean_text(concept).lower()
+    drawn = any(clean_text(n).lower() == wanted for n in scene.get("drawnFor", []))
+    return {"concept": clip(clean_text(concept)), "drawn": drawn, "parts": parts}
+
+
+def safe_json(value):
+    """JSON that can sit inside a script element and never end it: <, >, & and the two line separators are escaped."""
+    text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    for ch in ("<", ">", "&", chr(0x2028), chr(0x2029)):
+        text = text.replace(ch, "%su%04x" % (chr(92), ord(ch)))
+    return text
 
 
 def machine_block(c, rules, show_heading, show_drawing=True):
@@ -74,9 +115,13 @@ def machine_block(c, rules, show_heading, show_drawing=True):
     if show_heading:
         out.append(f"<h3>{esc(c.get('definition') or c.get('machine'))}</h3>")
     out.append(f"<h1>Think of it as {esc(lower_first(c.get('machine')))}</h1>")
-    drawing = find_drawing(c.get("machine")) if show_drawing else None
-    if drawing:
-        out.append(f'<div class="drawing">{drawing}</div>')
+    found = find_drawing(c.get("machine")) if show_drawing else None
+    if found:
+        scene_id, scene, markup = found
+        # A typed script is data, not code. It comes first: the scene's script reads it as it runs.
+        data = safe_json(scene_data(c.get("_concept"), rows, scene, rules))
+        out.append(f'<script type="application/json" id="{esc(scene_id)}-data">{data}</script>'
+                   f'<div class="drawing">{markup}</div>')
     if c.get("analogy"):
         story = re.split(r"\s*where this breaks:", c["analogy"], flags=re.I)[0]
         sents = re.split(r"(?<=[.!?])\s+(?=[A-Z(])", story.strip())
