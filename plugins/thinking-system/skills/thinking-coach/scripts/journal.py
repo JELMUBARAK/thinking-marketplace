@@ -93,7 +93,9 @@ def cmd_update(rid):
     for r in records:
         if r.get("id") == rid:
             r.update(fields)
-            if r.get("kind") == "decision" and "actual_cost" in fields and r.get("expected_cost"):
+            if r.get("kind") == "decision" and "actual_cost" in fields and fields["actual_cost"] is None:
+                r.pop("delta", None)  # no cost spent (plan never ran): no gap, and no stale one left behind
+            elif r.get("kind") == "decision" and "actual_cost" in fields and r.get("expected_cost"):
                 try:
                     r["delta"] = float(r["expected_cost"]) - float(r["actual_cost"])
                 except (TypeError, ValueError):

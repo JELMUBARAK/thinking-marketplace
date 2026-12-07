@@ -55,5 +55,18 @@ class StatsTest(unittest.TestCase):
         self.assertNotIn("Cost estimates", out)
 
 
+class UpdateTest(unittest.TestCase):
+    def test_null_actual_cost_clears_old_delta(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "journal.jsonl")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(json.dumps({"kind": "decision", "id": "d1", "expected_cost": 8, "actual_cost": 6, "delta": 2}) + "\n")
+            env = dict(os.environ, THINKING_JOURNAL=path)
+            run = lambda body: json.loads(subprocess.run([sys.executable, SCRIPT, "update", "d1"], input=json.dumps(body),
+                                                         env=env, capture_output=True, text=True, check=True).stdout)
+            self.assertNotIn("delta", run({"actual_cost": None}))
+            self.assertEqual(run({"actual_cost": 5})["delta"], 3.0)
+
+
 if __name__ == "__main__":
     unittest.main()
