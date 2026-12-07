@@ -18,7 +18,7 @@ claude plugin install analogy-engine@thinking-tools
 
 Files go to `analogy-runs/` in the folder you started Claude in. Open `<concept>.card.html` for the learner card: the analogy, how it lines up, and where it breaks, with no scores. To redraw a card from a record: `python scripts/render_card.py <folder> <concept>`.
 
-Machines with a live scene are listed in `drawings/index.json` (chain of people, leaky bucket, thermostat, queue, random sharing of tokens, kitchen sink). Each entry is keyed by the scene id: `{ file, name, keys, parts, drawnFor }`, where `keys` are the machine-name fragments it serves, `parts` the ids of its tappable parts and `drawnFor` the concepts it has real-thing art for. Add one as an HTML fragment in `drawings/`; see Scenes below. About 3 agent calls and $0.80 per concept.
+Machines with a live scene are listed in `drawings/index.json` (chain of people, leaky bucket, thermostat, queue, random sharing of tokens, kitchen sink, auction market). Each entry is keyed by the scene id: `{ file, name, keys, parts, drawnFor, about }`, where `keys` are the machine-name fragments it serves, `parts` the ids of its tappable parts, `drawnFor` the concepts it has real-thing art for and `about` an object `{ changes, shows, breaks }` for the matcher: three short phrases of at most 25 words each, saying what the learner can change, what visibly happens and where the comparison breaks (the studio prints them as "The learner can change …. It shows …. Where it breaks: …."). Add one as an HTML fragment in `drawings/`; see Scenes below. About 3 agent calls and $0.80 per concept.
 
 ## Scenes
 

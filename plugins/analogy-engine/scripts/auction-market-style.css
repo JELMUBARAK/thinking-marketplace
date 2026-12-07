@@ -1,0 +1,14 @@
+#a .lt,#a .pd{transition:opacity .3s}
+#a .sb{fill:none;stroke:color-mix(in srgb,var(--card) 25%,var(--text));stroke-linecap:round}
+#a .sw{fill:none;stroke:var(--card);stroke-opacity:.8}
+#a .bl{fill:none;stroke:var(--card);stroke-opacity:.55}
+#a .ch{fill:none;stroke:var(--node-line);stroke-linejoin:round}
+#a .cd{fill:none;stroke:var(--node-line);stroke-linecap:round}
+#a .iw{fill:none;stroke:color-mix(in srgb,var(--text) 70%,var(--card));stroke-linecap:round}
+#a .br{fill:none;stroke:var(--node-line);stroke-linecap:round}
+#a .pn{fill:var(--bad-line)}
+#a .gv{fill:none;stroke:color-mix(in srgb,var(--text) 45%,var(--card))}
+#a .cs{fill:color-mix(in srgb,var(--node) 70%,var(--card))}
+#a g[data-part][data-on] .ch{stroke-width:1.6}
+#a [data-layer="real"] .cs{fill:color-mix(in srgb,var(--text) 10%,var(--card))}
+@media (prefers-reduced-motion: reduce){#a .lt,#a .pd{transition:none}}
