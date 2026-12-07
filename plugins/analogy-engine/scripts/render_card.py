@@ -50,16 +50,16 @@ def clean_break(s):
 
 
 def find_drawing(machine):
-    """drawings/index.json maps a drawing file to name fragments it serves."""
+    """drawings/index.json maps a scene id to {file, name, keys, parts, drawnFor}; keys are name fragments it serves."""
     try:
         index = json.load(open(os.path.join(DRAWINGS, "index.json"), encoding="utf-8"))
     except Exception:
         return None
     m = (machine or "").lower()
-    for fname, keys in index.items():
-        if any(k.lower() in m for k in keys):
+    for scene in index.values():
+        if any(k.lower() in m for k in scene.get("keys", [])):
             try:
-                return open(os.path.join(DRAWINGS, fname), encoding="utf-8").read()
+                return open(os.path.join(DRAWINGS, scene["file"]), encoding="utf-8").read()
             except Exception:
                 return None
     return None

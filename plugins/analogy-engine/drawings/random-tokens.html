@@ -1,26 +1,280 @@
 <div id="tok">
-<svg id="tok-svg" style="display:block" role="img" aria-label="Tokens moving at random between two halves of a box, and the share in the left half over time">
-<g id="tok-g"></g></svg>
+<style>
+#tok svg path{stroke-linejoin:round;stroke-linecap:round}
+#tok .kf{fill:var(--card)}
+#tok .kt{fill:color-mix(in srgb,var(--text) 3%,var(--card))}
+#tok .k0{fill:color-mix(in srgb,var(--text) 24%,var(--card))}
+#tok .k1{fill:color-mix(in srgb,var(--text) 17%,var(--card))}
+#tok .k2{fill:color-mix(in srgb,var(--text) 11%,var(--card))}
+#tok .k3{fill:color-mix(in srgb,var(--text) 6%,var(--card))}
+#tok .w0{fill:color-mix(in srgb,var(--text) 34%,var(--card))}
+#tok .w1{fill:color-mix(in srgb,var(--text) 27%,var(--card))}
+#tok .w2{fill:color-mix(in srgb,var(--text) 20%,var(--card))}
+#tok .w3{fill:color-mix(in srgb,var(--text) 14%,var(--card))}
+#tok .kv{fill:color-mix(in srgb,var(--text) 72%,var(--card))}
+#tok .kh0{fill:var(--text);opacity:.07}
+#tok .kh,#tok .km,#tok .kl,#tok .kx{fill:none;stroke-width:.8}
+#tok .kh{stroke:var(--text)}
+#tok .km{stroke:color-mix(in srgb,var(--text) 62%,var(--card))}
+#tok .kl{stroke:color-mix(in srgb,var(--text) 42%,var(--card))}
+#tok .kx{stroke:color-mix(in srgb,var(--text) 22%,var(--card))}
+#tok .kd{fill:color-mix(in srgb,var(--text) 62%,var(--card))}
+#tok .kdv{fill:color-mix(in srgb,var(--text) 70%,var(--card))}
+#tok .kdc{fill:color-mix(in srgb,var(--text) 48%,var(--card))}
+#tok .pE{fill:none;stroke:color-mix(in srgb,var(--text) 62%,var(--card))}
+#tok .pB{fill:none;stroke:color-mix(in srgb,var(--text) 12%,var(--card))}
+#tok .pS{fill:none;stroke:var(--card);opacity:.9}
+#tok .wa{fill:var(--node);fill-opacity:.62;stroke:var(--node-line);stroke-width:.8;stroke-opacity:.7}
+#tok .st{fill:none;stroke:var(--node-line);stroke-opacity:.35;stroke-linecap:round}
+#tok .st2{fill:none;stroke:var(--card);stroke-opacity:.7;stroke-linecap:round}
+#tok .sp{fill:none;stroke:var(--node-line);stroke-width:.8;stroke-opacity:.6}
+#tok .gh{fill:none;stroke:var(--warn);stroke-width:2;stroke-dasharray:6 4}
+#tok g[data-part]{cursor:pointer;outline:none;transition:opacity .25s,transform .25s}
+#tok [data-dim] g[data-part]:not([data-on]),#tok [data-dim] .ks{opacity:.35}
+#tok .ks{transition:opacity .25s}
+#tok g[data-part][data-on]{transform:translateY(-3px)}
+#tok g[data-part][data-on] .kh,#tok g[data-part][data-on] .km,#tok g[data-part][data-on] .kl{stroke:var(--node-line);stroke-width:1.6}
+#tok g[data-part]:focus-visible .kf{stroke:var(--node-line);stroke-width:2}
+#tok g[data-part]:focus-visible{filter:drop-shadow(0 0 1.5px var(--node-line)) drop-shadow(0 0 1.5px var(--node-line))}
+#tok [data-layer="real"] .wa{fill:color-mix(in srgb,var(--text) 80%,var(--card))}
+#tok .k-btn{height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px}
+#tok .k-chip{height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px}
+#tok .k-lay{height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px}
+#tok button[aria-checked="true"]{background:var(--node);color:var(--node-text);font-weight:600}
+#tok button[data-on]{border-color:var(--node-line);background:var(--node);color:var(--node-text)}
+#tok button:focus-visible,#tok input:focus-visible{outline:2px solid var(--node-line);outline-offset:2px}
+#tok .tg{position:absolute;font-size:13px;line-height:1.25;padding:3px 8px;border-radius:7px;background:var(--card);color:var(--text);border:1px solid var(--node-line);width:max-content;box-shadow:0 1px 4px color-mix(in srgb,var(--text) 20%,transparent)}
+#tok .tg[data-bad]{border-color:var(--bad-line);border-style:dashed}
+#tok .tg[data-on]{background:var(--node);color:var(--node-text)}
+#tok [data-dim] .tg:not([data-on]){opacity:.45}
+#tok .tg[data-num]{min-width:26px;height:26px;padding:0;border-radius:13px;text-align:center;line-height:24px;font-weight:600;background:var(--node);color:var(--node-text)}
+#tok .tg[data-num][data-bad]{background:var(--card);color:var(--bad-text)}
+#tok .gl{fill:color-mix(in srgb,var(--node) 22%,var(--card));fill-opacity:.55}
+#tok .gf{fill:color-mix(in srgb,var(--node) 30%,var(--card));fill-opacity:.12}
+#tok .gs{fill:none;stroke:var(--card);stroke-width:1.6;stroke-opacity:.7;stroke-linecap:round}
+#tok .tk{fill:url(#tok-shine);stroke:var(--node-line);stroke-width:.5}
+#tok [data-layer="real"] .tk{fill:url(#tok-shine-r);stroke:var(--text)}
+#tok .fr{cursor:pointer;transition:opacity .25s,transform .25s}
+#tok [data-dim] .fr:not([data-on]){opacity:.35}
+#tok .fr[data-on]{transform:translateY(-3px)}
+#tok g[data-part][data-on] .tk,#tok .fr[data-on] .tk{stroke:var(--node-line);stroke-width:1.2}
+</style>
+<div id="tok-fig" style="position:relative">
+<svg id="tok-back" data-view style="display:block;width:100%;height:auto" role="img" aria-label="A glass box split in two by a low wall with a doorway in the middle; marbles move at random between the two halves">
+<defs><radialGradient id="tok-shine" cx=".35" cy=".32" r=".75"><stop offset="0" style="stop-color:var(--card)"/><stop offset=".4" style="stop-color:var(--node)"/><stop offset="1" style="stop-color:var(--node-line)"/></radialGradient>
+<radialGradient id="tok-shine-r" cx=".35" cy=".32" r=".75"><stop offset="0" style="stop-color:var(--card)"/><stop offset=".45" style="stop-color:var(--muted)"/><stop offset="1" style="stop-color:var(--text)"/></radialGradient></defs>
+<g class="ks"><path class="kf" d="M424.9 79.1l.7-2.4 2.1-2.2 3.4-1.4 4.1-.6 4.2.4 3.5 1.3 2.5 1.9 1 2.4 0 16.8-.6 2.4-2.2 2.2-3.4 1.4-4.1.6-4.1-.4-3.6-1.3-2.5-1.9-1-2.4z"/><path class="k0" d="M446.4 95.3l-.6 2.4 0-16.7.6-2.5zM445.8 97.7l-2.2 2.2 0-16.8 2.2-2.1zM443.6 99.9l-3.4 1.4 0-16.7 3.4-1.5z"/><path class="k1" d="M440.2 101.3l-4.1.6 0-16.8 4.1-.5z"/><path class="k2" d="M436.1 101.9l-4.1-.4 0-16.7 4.1.3z"/><path class="k3" d="M432 101.5l-3.6-1.3 0-16.7 3.6 1.3zM428.4 100.2l-2.5-1.9 0-16.8 2.5 2zM425.9 98.3l-1-2.4 0-16.8 1 2.4z"/><path class="kt" d="M440.2 84.6l-4.1.5-4.1-.3-3.6-1.3-2.5-2-1-2.4.7-2.4 2.1-2.2 3.4-1.4 4.1-.6 4.2.4 3.5 1.3 2.5 1.9 1 2.4-.6 2.5-2.2 2.1z"/><path class="km" d="M424.9 79.1l.7-2.4 2.1-2.2 3.4-1.4 4.1-.6 4.2.4 3.5 1.3 2.5 1.9 1 2.4M446.4 95.3l-.6 2.4-2.2 2.2-3.4 1.4-4.1.6-4.1-.4-3.6-1.3-2.5-1.9-1-2.4M424.9 79.1l0 16.8M446.4 78.5l0 16.8"/><path class="kf" d="M543.9 229.1l.7-2.4 2.1-2.1 3.4-1.5 4.1-.6 4.2.4 3.6 1.3 2.4 2 1 2.4 0 16.7-.6 2.5-2.2 2.1-3.4 1.4-4 .6-4.2-.4-3.6-1.2-2.5-2-1-2.4z"/><path class="k0" d="M565.4 245.3l-.6 2.5 0-16.8.6-2.4zM564.8 247.8l-2.2 2.1 0-16.8 2.2-2.1zM562.6 249.9l-3.4 1.4 0-16.7 3.4-1.5z"/><path class="k1" d="M559.2 251.3l-4 .6 0-16.7 4-.6z"/><path class="k2" d="M555.2 251.9l-4.2-.4 0-16.7 4.2.4z"/><path class="k3" d="M551 251.5l-3.6-1.2 0-16.8 3.6 1.3zM547.4 250.3l-2.5-2 0-16.8 2.5 2zM544.9 248.3l-1-2.4 0-16.8 1 2.4z"/><path class="kt" d="M559.2 234.6l-4 .6-4.2-.4-3.6-1.3-2.5-2-1-2.4.7-2.4 2.1-2.1 3.4-1.5 4.1-.6 4.2.4 3.6 1.3 2.4 2 1 2.4-.6 2.4-2.2 2.1z"/><path class="km" d="M543.9 229.1l.7-2.4 2.1-2.1 3.4-1.5 4.1-.6 4.2.4 3.6 1.3 2.4 2 1 2.4M565.4 245.3l-.6 2.5-2.2 2.1-3.4 1.4-4 .6-4.2-.4-3.6-1.2-2.5-2-1-2.4M543.9 229.1l0 16.8M565.4 228.6l0 16.7"/><path class="kf" d="M34.6 186.1l.6-2.4 2.2-2.2 3.4-1.4 4-.6 4.2.4 3.6 1.2 2.5 2 1 2.4 0 16.8-.7 2.4-2.1 2.1-3.4 1.5-4.1.6-4.2-.4-3.6-1.3-2.4-2-1-2.4z"/><path class="k0" d="M56.1 202.3l-.7 2.4 0-16.7.7-2.5zM55.4 204.7l-2.1 2.1 0-16.7 2.1-2.1zM53.3 206.8l-3.4 1.5 0-16.7 3.4-1.5z"/><path class="k1" d="M49.9 208.3l-4.1.6 0-16.8 4.1-.5z"/><path class="k2" d="M45.8 208.9l-4.2-.4 0-16.7 4.2.3z"/><path class="k3" d="M41.6 208.5l-3.6-1.3 0-16.7 3.6 1.3zM38 207.2l-2.4-2 0-16.7 2.4 2zM35.6 205.2l-1-2.4 0-16.7 1 2.4z"/><path class="kt" d="M49.9 191.6l-4.1.5-4.2-.3-3.6-1.3-2.4-2-1-2.4.6-2.4 2.2-2.2 3.4-1.4 4-.6 4.2.4 3.6 1.2 2.5 2 1 2.4-.7 2.5-2.1 2.1z"/><path class="km" d="M34.6 186.1l.6-2.4 2.2-2.2 3.4-1.4 4-.6 4.2.4 3.6 1.2 2.5 2 1 2.4M56.1 202.3l-.7 2.4-2.1 2.1-3.4 1.5-4.1.6-4.2-.4-3.6-1.3-2.4-2-1-2.4M34.6 186.1l0 16.7M56.1 185.5l0 16.8"/><path class="kf" d="M153.6 336.1l.6-2.4 2.2-2.1 3.4-1.5 4.1-.6 4.1.4 3.6 1.3 2.5 2 1 2.4 0 16.7-.7 2.5-2.1 2.1-3.4 1.4-4.1.6-4.2-.4-3.5-1.2-2.5-2-1-2.4z"/><path class="k0" d="M175.1 352.3l-.7 2.5 0-16.8.7-2.4zM174.4 354.8l-2.1 2.1 0-16.8 2.1-2.1zM172.3 356.9l-3.4 1.4 0-16.7 3.4-1.5z"/><path class="k1" d="M168.9 358.3l-4.1.6 0-16.7 4.1-.6z"/><path class="k2" d="M164.8 358.9l-4.2-.4 0-16.7 4.2.4z"/><path class="k3" d="M160.6 358.5l-3.5-1.2 0-16.8 3.5 1.3zM157.1 357.3l-2.5-2 0-16.8 2.5 2zM154.6 355.3l-1-2.4 0-16.8 1 2.4z"/><path class="kt" d="M168.9 341.6l-4.1.6-4.2-.4-3.5-1.3-2.5-2-1-2.4.6-2.4 2.2-2.1 3.4-1.5 4.1-.6 4.1.4 3.6 1.3 2.5 2 1 2.4-.7 2.4-2.1 2.1z"/><path class="km" d="M153.6 336.1l.6-2.4 2.2-2.1 3.4-1.5 4.1-.6 4.1.4 3.6 1.3 2.5 2 1 2.4M175.1 352.3l-.7 2.5-2.1 2.1-3.4 1.4-4.1.6-4.2-.4-3.5-1.2-2.5-2-1-2.4M153.6 336.1l0 16.8M175.1 335.6l0 16.7"/><path class="kf" d="M16.4 169.2l.7-2.8 2.5-2.5 4-1.6 412.8-113.2 4.7-.7 4.8.5 4.2 1.4 2.8 2.3 129.6 163.3 1.1 2.8 0 13.4-.7 2.8-2.5 2.4-4 1.7-412.8 113.2-4.7.6-4.8-.4-4.2-1.5-2.8-2.3-129.6-163.2-1.1-2.8z"/><path class="k0" d="M583.6 232.1l-.7 2.8 0-13.4.7-2.8zM582.9 234.9l-2.5 2.4 0-13.4 2.5-2.4zM580.4 237.3l-4 1.7 0-13.4 4-1.7z"/><path class="k1" d="M576.4 239l-412.8 113.2 0-13.4 412.8-113.2zM163.6 352.2l-4.7.6 0-13.4 4.7-.6z"/><path class="k2" d="M158.9 352.8l-4.8-.4 0-13.4 4.8.4z"/><path class="k3" d="M154.1 352.4l-4.2-1.5 0-13.4 4.2 1.5zM149.9 350.9l-2.8-2.3 0-13.4 2.8 2.3zM147.1 348.6l-129.6-163.2 0-13.4 129.6 163.2zM17.5 185.4l-1.1-2.8 0-13.4 1.1 2.8z"/><path class="kt" d="M582.5 215.9l1.1 2.8-.7 2.8-2.5 2.4-4 1.7-412.8 113.2-4.7.6-4.8-.4-4.2-1.5-2.8-2.3-129.6-163.2-1.1-2.8.7-2.8 2.5-2.5 4-1.6 412.8-113.2 4.7-.7 4.8.5 4.2 1.4 2.8 2.3z"/><path class="kx" d="M583.6 218.7l-.7 2.8-2.5 2.4-4 1.7-412.8 113.2-4.7.6-4.8-.4-4.2-1.5-2.8-2.3-129.6-163.2-1.1-2.8"/><path class="kx" d="M583.6 218.7l-3.1 2.3-2 1.9-3.3 1.4-412.5 113.1-3.9.6-3.9-.4-3.3-1.2-2.4-1.9-129.3-163-3.5-2.3"/><path class="km" d="M16.4 169.2l.7-2.8 2.5-2.5 4-1.6 412.8-113.2 4.7-.7 4.8.5 4.2 1.4 2.8 2.3 129.6 163.3 1.1 2.8M583.6 232.1l-.7 2.8-2.5 2.4-4 1.7-412.8 113.2-4.7.6-4.8-.4-4.2-1.5-2.8-2.3-129.6-163.2-1.1-2.8M583.6 218.7l0 13.4M16.4 169.2l0 13.4"/><path class="kx" d="M419.2 61.9l-.5 10.9M519.4 217.1l6.8 14.2M370.4 75.3l-.5 10.8M470.6 230.4l6.8 14.3M321.6 88.6l-.5 10.9M421.8 243.8l6.8 14.3M272.8 102l-.5 10.9M373 257.2l6.8 14.2M224 115.4l-.5 10.9M324.2 270.6l6.8 14.2M175.2 128.8l-.5 10.8M275.4 283.9l6.8 14.3M126.4 142.1l-.5 10.9M226.6 297.3l6.8 14.3M77.6 155.5l-.5 10.9M177.8 310.7l6.8 14.2"/></g>
+<g id="tok-p-box" data-part="box" tabindex="0" role="button" aria-label="Box"><path class="kf" d="M56.8 164.8l5.8-3.7 360.3-98.7 8.6-.3 6.3 3.4 105 132.4.4 5 0 10.1-5.8 3.7-360.3 98.8-8.6.2-6.3-3.4-105-132.4-.4-5z"/><path class="k0" d="M543.2 213l-5.8 3.7 0-10.1 5.8-3.7z"/><path class="k1" d="M537.4 216.7l-360.3 98.8 0-10.1 360.3-98.8zM177.1 315.5l-8.6.2 0-10.1 8.6-.2z"/><path class="k3" d="M168.5 315.7l-6.3-3.4 0-10.1 6.3 3.4zM162.2 312.3l-105-132.4 0-10.1 105 132.4zM57.2 179.9l-.4-5 0-10.1.4 5z"/><path class="kt" d="M542.8 197.9l.4 5-5.8 3.7-360.3 98.8-8.6.2-6.3-3.4-105-132.4-.4-5 5.8-3.7 360.3-98.7 8.6-.3 6.3 3.4z"/><path class="kx" d="M543.2 202.9l-5.8 3.7-360.3 98.8-8.6.2-6.3-3.4-105-132.4-.4-5"/><path class="kx" d="M543.2 202.9l-6.8 3-359.7 98.6-7.6.2-5.6-3.1-104.7-132-2-4.8"/><path class="km" d="M56.8 164.8l5.8-3.7 360.3-98.7 8.6-.3 6.3 3.4 105 132.4.4 5M543.2 213l-5.8 3.7-360.3 98.8-8.6.2-6.3-3.4-105-132.4-.4-5M543.2 202.9l0 10.1M56.8 164.8l0 10.1"/><path class="gl" d="M427.7 68.3l-360.4 98.8 0-60.3 360.4-98.8z"/><path class="kl" d="M427.7 68.3l-360.4 98.8 0-60.3 360.4-98.8z"/><path class="gl" d="M427.7 68.3l105 132.4 0-60.3-105-132.4z"/><path class="kl" d="M427.7 68.3l105 132.4 0-60.3-105-132.4z"/><path class="kf" d="M421.7 6.7l.9-.5 6-1.7 1.2 0 1 .5 2.8 3.5 0 .8 0 70.3-.8.6-6 1.6-1.3.1-.9-.5-2.8-3.6-.1-.7z"/><path class="k0" d="M433.6 79.6l-.8.6 0-70.4.8-.5z"/><path class="k1" d="M432.8 80.2l-6 1.6 0-70.3 6-1.7zM426.8 81.8l-1.3.1 0-70.4 1.3 0z"/><path class="k3" d="M425.5 81.9l-.9-.5 0-70.4.9.5zM424.6 81.4l-2.8-3.6 0-70.3 2.8 3.5zM421.8 77.8l-.1-.7 0-70.4.1.8z"/><path class="kt" d="M433.6 8.5l0 .8-.8.5-6 1.7-1.3 0-.9-.5-2.8-3.5-.1-.8.9-.5 6-1.7 1.2 0 1 .5z"/><path class="kx" d="M433.6 9.3l-.8.5-6 1.7-1.3 0-.9-.5-2.8-3.5-.1-.8"/><path class="kx" d="M433.6 9.3l-1.3.1-5.7 1.6-.8 0-.6-.3-2.6-3.3-.9-.7"/><path class="km" d="M421.7 6.7l.9-.5 6-1.7 1.2 0 1 .5 2.8 3.5 0 .8M433.6 79.6l-.8.6-6 1.6-1.3.1-.9-.5-2.8-3.6-.1-.7M433.6 9.3l0 70.3M421.7 6.7l0 70.4"/><path class="kf" d="M61.4 105.5l.8-.6 6-1.6 1.3 0 .9.5 2.8 3.5.1.7 0 70.4-.9.5-6 1.7-1.2 0-1-.5-2.8-3.5 0-.8z"/><path class="k0" d="M73.3 178.4l-.9.5 0-70.3.9-.6z"/><path class="k1" d="M72.4 178.9l-6 1.7 0-70.4 6-1.6zM66.4 180.6l-1.2 0 0-70.3 1.2-.1z"/><path class="k3" d="M65.2 180.6l-1-.5 0-70.3 1 .5zM64.2 180.1l-2.8-3.5 0-70.4 2.8 3.6zM61.4 176.6l0-.8 0-70.3 0 .7z"/><path class="kt" d="M73.2 107.3l.1.7-.9.6-6 1.6-1.2.1-1-.5-2.8-3.6 0-.7.8-.6 6-1.6 1.3 0 .9.5z"/><path class="kx" d="M73.3 108l-.9.6-6 1.6-1.2.1-1-.5-2.8-3.6 0-.7"/><path class="kx" d="M73.3 108l-1.4.2-5.7 1.6-.8 0-.5-.3-2.7-3.4-.8-.6"/><path class="km" d="M61.4 105.5l.8-.6 6-1.6 1.3 0 .9.5 2.8 3.5.1.7M73.3 178.4l-.9.5-6 1.7-1.2 0-1-.5-2.8-3.5 0-.8M73.3 108l0 70.4M61.4 105.5l0 70.3"/><path class="kf" d="M526.7 139.1l.9-.6 6-1.6 1.2 0 1 .5 2.8 3.5 0 .7 0 70.4-.8.6-6 1.6-1.3 0-.9-.5-2.8-3.5-.1-.7z"/><path class="k0" d="M538.6 212l-.8.6 0-70.4.8-.6z"/><path class="k1" d="M537.8 212.6l-6 1.6 0-70.4 6-1.6zM531.8 214.2l-1.3 0 0-70.3 1.3-.1z"/><path class="k3" d="M530.5 214.2l-.9-.5 0-70.3.9.5zM529.6 213.7l-2.8-3.5 0-70.4 2.8 3.6zM526.8 210.2l-.1-.7 0-70.4.1.7z"/><path class="kt" d="M538.6 140.9l0 .7-.8.6-6 1.6-1.3.1-.9-.5-2.8-3.6-.1-.7.9-.6 6-1.6 1.2 0 1 .5z"/><path class="kx" d="M538.6 141.6l-.8.6-6 1.6-1.3.1-.9-.5-2.8-3.6-.1-.7"/><path class="kx" d="M538.6 141.6l-1.3.2-5.7 1.6-.8 0-.6-.3-2.6-3.4-.9-.6"/><path class="km" d="M526.7 139.1l.9-.6 6-1.6 1.2 0 1 .5 2.8 3.5 0 .7M538.6 212l-.8.6-6 1.6-1.3 0-.9-.5-2.8-3.5-.1-.7M538.6 141.6l0 70.4M526.7 139.1l0 70.4"/></g>
+<g id="tok-p-right" data-part="right" tabindex="0" role="button" aria-label="Right half"><path class="kf" d="M250.2 116.3l.6-.5 174.9-47.9 1 0 .7.4 102.5 129.2.1.6 0 2-.7.4-174.9 48-.9 0-.7-.4-102.6-129.3 0-.5z"/><path class="k0" d="M530 200.1l-.7.4 0-2 .7-.4z"/><path class="k1" d="M529.3 200.5l-174.9 48 0-2 174.9-48zM354.4 248.5l-.9 0 0-2 .9 0z"/><path class="k3" d="M353.5 248.5l-.7-.4 0-2 .7.4zM352.8 248.1l-102.6-129.3 0-2 102.6 129.3zM250.2 118.8l0-.5 0-2 0 .5z"/><path class="kt" d="M529.9 197.5l.1.6-.7.4-174.9 48-.9 0-.7-.4-102.6-129.3 0-.5.6-.5 174.9-47.9 1 0 .7.4z"/><path class="kx" d="M530 198.1l-.7.4-174.9 48-.9 0-.7-.4-102.6-129.3 0-.5"/><path class="kx" d="M530 198.1l-.9.2-174.8 47.9-.7 0-.5-.2-102.5-129.2-.4-.5"/><path class="kl" d="M250.2 116.3l.6-.5 174.9-47.9 1 0 .7.4 102.5 129.2.1.6M530 200.1l-.7.4-174.9 48-.9 0-.7-.4-102.6-129.3 0-.5M530 198.1l0 2M250.2 116.3l0 2"/><path class="kx" d="M434.4 80.6l-172.7 47.3M444.9 93.8l-172.7 47.3M455.4 107l-172.6 47.4M465.9 120.3l-172.6 47.3M476.4 133.5l-172.6 47.3M486.9 146.8l-172.6 47.3M497.4 160l-172.6 47.3M507.9 173.2l-172.6 47.3M518.4 186.5l-172.6 47.3M406.9 74.7l101.5 127.9M384.4 80.9l101.5 127.9M361.8 87l101.6 128M339.3 93.2l101.5 128M316.8 99.4l101.5 127.9M294.3 105.5l101.5 128M271.8 111.7l101.5 128"/></g>
+<g id="tok-p-left" data-part="left" tabindex="0" role="button" aria-label="Left half"><path class="kf" d="M70 165.6l.7-.4 174.9-47.9.9 0 .7.3 102.6 129.3 0 .6 0 2-.6.4-174.9 47.9-1 .1-.7-.4-102.5-129.3-.1-.6z"/><path class="k0" d="M349.8 249.5l-.6.4 0-2 .6-.4z"/><path class="k1" d="M349.2 249.9l-174.9 47.9 0-2 174.9-47.9zM174.3 297.8l-1 .1 0-2 1-.1z"/><path class="k3" d="M173.3 297.9l-.7-.4 0-2 .7.4zM172.6 297.5l-102.5-129.3 0-2 102.5 129.3zM70.1 168.2l-.1-.6 0-2 .1.6z"/><path class="kt" d="M349.8 246.9l0 .6-.6.4-174.9 47.9-1 .1-.7-.4-102.5-129.3-.1-.6.7-.4 174.9-47.9.9 0 .7.3z"/><path class="kx" d="M349.8 247.5l-.6.4-174.9 47.9-1 .1-.7-.4-102.5-129.3-.1-.6"/><path class="kx" d="M349.8 247.5l-.9.2-174.7 47.9-.7 0-.5-.3-102.5-129.2-.5-.5"/><path class="kl" d="M70 165.6l.7-.4 174.9-47.9.9 0 .7.3 102.6 129.3 0 .6M349.8 249.5l-.6.4-174.9 47.9-1 .1-.7-.4-102.5-129.3-.1-.6M349.8 247.5l0 2M70 165.6l0 2"/><path class="kx" d="M254.2 129.9l-172.6 47.4M264.7 143.2l-172.6 47.3M275.2 156.4l-172.6 47.3M285.7 169.7l-172.6 47.3M296.2 182.9l-172.6 47.3M306.7 196.1l-172.6 47.4M317.2 209.4l-172.6 47.3M327.8 222.6l-172.7 47.3M338.3 235.8l-172.7 47.4M226.7 124.1l101.5 127.9M204.2 130.2l101.5 128M181.7 136.4l101.5 128M159.2 142.6l101.5 127.9M136.6 148.7l101.6 128M114.1 154.9l101.5 128M91.6 161.1l101.5 128"/></g>
+<g id="tok-far" class="fr"></g>
+<g id="tok-p-wall" data-part="wall" tabindex="0" role="button" aria-label="Wall"><path class="kf" d="M244.6 85.2l.6-.4 4.5-1.2 1-.1.7.4 30.4 38.4.1.6 0 33.5-.7.4-4.5 1.2-.9 0-.7-.3-30.5-38.4 0-.6z"/><path class="k0" d="M281.9 156.4l-.7.4 0-33.5.7-.4z"/><path class="k1" d="M281.2 156.8l-4.5 1.2 0-33.5 4.5-1.2zM276.7 158l-.9 0 0-33.5.9 0z"/><path class="k3" d="M275.8 158l-.7-.3 0-33.5.7.3zM275.1 157.7l-30.5-38.4 0-33.5 30.5 38.4zM244.6 119.3l0-.6 0-33.5 0 .6z"/><path class="kt" d="M281.8 122.3l.1.6-.7.4-4.5 1.2-.9 0-.7-.3-30.5-38.4 0-.6.6-.4 4.5-1.2 1-.1.7.4z"/><path class="kx" d="M281.9 122.9l-.7.4-4.5 1.2-.9 0-.7-.3-30.5-38.4 0-.6"/><path class="kx" d="M281.9 122.9l-1.4-.2-4.1 1.1-.2.1-.1-.2-30.3-38.1-1.2-.4"/><path class="km" d="M244.6 85.2l.6-.4 4.5-1.2 1-.1.7.4 30.4 38.4.1.6M281.9 156.4l-.7.4-4.5 1.2-.9 0-.7-.3-30.5-38.4 0-.6M281.9 122.9l0 33.5M244.6 85.2l0 33.5"/><path class="kf" d="M318.1 177.9l.7-.4 4.5-1.3.9 0 .7.4 30.5 38.4 0 .5 0 33.5-.6.4-4.5 1.3-1 0-.7-.4-30.4-38.4-.1-.5z"/><path class="k0" d="M355.4 249l-.6.4 0-33.5.6-.4z"/><path class="k1" d="M354.8 249.4l-4.5 1.3 0-33.5 4.5-1.3zM350.3 250.7l-1 0 0-33.5 1 0z"/><path class="k3" d="M349.3 250.7l-.7-.4 0-33.5.7.4zM348.6 250.3l-30.4-38.4 0-33.5 30.4 38.4zM318.2 211.9l-.1-.5 0-33.5.1.5z"/><path class="kt" d="M355.4 215l0 .5-.6.4-4.5 1.3-1 0-.7-.4-30.4-38.4-.1-.5.7-.4 4.5-1.3.9 0 .7.4z"/><path class="kx" d="M355.4 215.5l-.6.4-4.5 1.3-1 0-.7-.4-30.4-38.4-.1-.5"/><path class="kx" d="M355.4 215.5l-1.4-.1-4 1.1-.3 0-.1-.1-30.2-38.1-1.3-.4"/><path class="km" d="M318.1 177.9l.7-.4 4.5-1.3.9 0 .7.4 30.5 38.4 0 .5M355.4 249l-.6.4-4.5 1.3-1 0-.7-.4-30.4-38.4-.1-.5M355.4 215.5l0 33.5M318.1 177.9l0 33.5"/></g>
+<g id="tok-p-gap" data-part="gap" tabindex="0" role="button" aria-label="Gap in the wall"><path class="kf" d="M273.9 156.4l.6-.4 9-2.5 1 0 .7.3 40.9 51.7 0 .5 0 2.7-.6.4-9 2.5-1 0-.7-.4-40.9-51.6 0-.6z"/><path class="k0" d="M326.1 208.7l-.6.4 0-2.7.6-.4z"/><path class="k1" d="M325.5 209.1l-9 2.5 0-2.7 9-2.5zM316.5 211.6l-1 0 0-2.7 1 0z"/><path class="k3" d="M315.5 211.6l-.7-.4 0-2.6.7.3zM314.8 211.2l-40.9-51.6 0-2.7 40.9 51.7zM273.9 159.6l0-.6 0-2.6 0 .5z"/><path class="k3" d="M326.1 205.5l0 .5-.6.4-9 2.5-1 0-.7-.3-40.9-51.7 0-.5.6-.4 9-2.5 1 0 .7.3z"/><path class="kx" d="M326.1 206l-.6.4-9 2.5-1 0-.7-.3-40.9-51.7 0-.5"/><path class="kx" d="M326.1 206l-1.1 0-8.7 2.4-.5.1-.3-.2-40.8-51.5-.8-.4"/><path class="km" d="M273.9 156.4l.6-.4 9-2.5 1 0 .7.3 40.9 51.7 0 .5M326.1 208.7l-.6.4-9 2.5-1 0-.7-.4-40.9-51.6 0-.6M326.1 206l0 2.7M273.9 156.4l0 2.6"/><path class="kf" d="M273.2 121l.7-.4 6.7-1.8 1-.1.7.4 44.4 56 .1.6 0 9.4-.7.4-6.7 1.8-1 .1-.7-.4-44.4-56-.1-.6z"/><path class="k0" d="M326.8 185.1l-.7.4 0-9.4.7-.4z"/><path class="k1" d="M326.1 185.5l-6.7 1.8 0-9.3 6.7-1.9zM319.4 187.3l-1 .1 0-9.4 1 0z"/><path class="k3" d="M318.4 187.4l-.7-.4 0-9.4.7.4zM317.7 187l-44.4-56 0-9.4 44.4 56zM273.3 131l-.1-.6 0-9.4.1.6z"/><path class="k2" d="M326.7 175.1l.1.6-.7.4-6.7 1.9-1 0-.7-.4-44.4-56-.1-.6.7-.4 6.7-1.8 1-.1.7.4z"/><path class="kx" d="M326.8 175.7l-.7.4-6.7 1.9-1 0-.7-.4-44.4-56-.1-.6"/><path class="kx" d="M326.8 175.7l-1.4-.2-6.3 1.8-.2 0-.2-.1-44.2-55.8-1.3-.4"/><path class="km" d="M273.2 121l.7-.4 6.7-1.8 1-.1.7.4 44.4 56 .1.6M326.8 185.1l-.7.4-6.7 1.8-1 .1-.7-.4-44.4-56-.1-.6M326.8 175.7l0 9.4M273.2 121l0 9.4"/></g>
+<g id="tok-p-tokens" data-part="tokens" tabindex="0" role="button" aria-label="Tokens"><g id="tok-mb" class="mb"></g></g>
+</svg>
+<svg id="tok-front" data-view style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">
+<path class="gf" d="M532.7 200.7l-360.4 98.7 0-60.3 360.4-98.7z"/><path class="kx" d="M532.7 200.7l-360.4 98.7 0-60.3 360.4-98.7z"/><path class="gf" d="M67.3 167.1l105 132.3 0-60.3-105-132.3z"/><path class="kx" d="M67.3 167.1l105 132.3 0-60.3-105-132.3z"/><path class="gs" d="M495.1 200.9l-22.5-34M91.8 187.9l10.5-27"/><path class="kf" d="M166.4 237.9l.8-.6 6-1.6 1.3-.1.9.5 2.8 3.6.1.7 0 70.4-.9.5-6 1.7-1.2 0-1-.5-2.8-3.5 0-.8z"/><path class="k0" d="M178.3 310.8l-.9.5 0-70.3.9-.6z"/><path class="k1" d="M177.4 311.3l-6 1.7 0-70.4 6-1.6zM171.4 313l-1.2 0 0-70.4 1.2 0z"/><path class="k3" d="M170.2 313l-1-.5 0-70.4 1 .5zM169.2 312.5l-2.8-3.5 0-70.4 2.8 3.5zM166.4 309l0-.8 0-70.3 0 .7z"/><path class="kt" d="M178.2 239.7l.1.7-.9.6-6 1.6-1.2 0-1-.5-2.8-3.5 0-.7.8-.6 6-1.6 1.3-.1.9.5z"/><path class="kx" d="M178.3 240.4l-.9.6-6 1.6-1.2 0-1-.5-2.8-3.5 0-.7"/><path class="kx" d="M178.3 240.4l-1.3.2-5.8 1.5-.7.1-.6-.4-2.7-3.3-.8-.6"/><path class="km" d="M166.4 237.9l.8-.6 6-1.6 1.3-.1.9.5 2.8 3.6.1.7M178.3 310.8l-.9.5-6 1.7-1.2 0-1-.5-2.8-3.5 0-.8M178.3 240.4l0 70.4M166.4 237.9l0 70.3"/>
+</svg>
+<div id="tok-tags" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden">
+<span id="tok-t-tokens" class="tg" style="display:none"></span><span id="tok-t-left" class="tg" style="display:none"></span><span id="tok-t-right" class="tg" style="display:none"></span><span id="tok-t-wall" class="tg" style="display:none"></span><span id="tok-t-gap" class="tg" style="display:none"></span><span id="tok-t-box" class="tg" style="display:none"></span>
+</div>
+</div>
+<div id="tok-trace-box" style="margin:6px 0 0;font-size:13px;color:var(--muted)">
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Share on the left over time</span><span id="tok-vals" style="color:var(--text)"></span></div>
+<svg id="tok-trace" style="display:block;margin:4px 0 2px" aria-hidden="true"><rect id="tok-tr-box" x="1" y="1" rx="4" fill="var(--card)" stroke="var(--border)" stroke-width="1"/><line id="tok-tr-mid" stroke="var(--base-line)" stroke-width="1.5" stroke-dasharray="5 4"/><path id="tok-tr-line" fill="none" stroke="var(--node-line)" stroke-width="2" d=""/></svg>
+<span>Dashed: half on each side</span></div>
+<div id="tok-layers" role="radiogroup" aria-label="Layer" style="display:flex;gap:4px;padding:3px;margin:8px 0 6px;border:1px solid var(--border);border-radius:10px">
+<button type="button" id="tok-l-every" role="radio" aria-checked="true" data-layer="every" class="k-lay">Everyday</button>
+<button type="button" id="tok-l-real" role="radio" aria-checked="false" data-layer="real" class="k-lay">Real thing</button>
+<button type="button" id="tok-l-both" role="radio" aria-checked="false" data-layer="both" class="k-lay">Both</button>
+</div>
+<div id="tok-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">
+<button type="button" id="tok-c-tokens" data-part="tokens" class="k-chip">Tokens</button>
+<button type="button" id="tok-c-left" data-part="left" class="k-chip">Left half</button>
+<button type="button" id="tok-c-right" data-part="right" class="k-chip">Right half</button>
+<button type="button" id="tok-c-wall" data-part="wall" class="k-chip">Wall</button>
+<button type="button" id="tok-c-gap" data-part="gap" class="k-chip">Gap in the wall</button>
+<button type="button" id="tok-c-box" data-part="box" class="k-chip">Box</button>
+</div>
+<div id="tok-panel" style="display:none;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:14px">
+<strong id="tok-pn" style="color:var(--text)"></strong>
+<p id="tok-pe" style="margin:2px 0 0"></p>
+<p id="tok-pr" style="margin:2px 0 0;color:var(--text)"></p>
+<p id="tok-ph" style="margin:2px 0 0;color:var(--bad-text)"></p>
+</div>
 <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)">
-<label for="tok-n" style="min-width:60px">Number of tokens</label>
+<label for="tok-n" style="white-space:nowrap;min-width:72px">Number of tokens</label>
 <input type="range" id="tok-n" min="4" max="200" step="1" value="60" style="flex:1;min-width:0;height:44px;margin:0;accent-color:var(--node-line)">
-<strong id="tok-out" style="color:var(--text);min-width:28px">60</strong></div>
-<div style="display:flex;gap:10px">
-<button type="button" id="tok-play" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer">Play</button>
-<button type="button" id="tok-again" style="height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer">Start again</button></div>
-<p id="tok-read" aria-live="polite" style="font-size:13px;color:var(--muted);margin:4px 0 0"></p>
+<strong id="tok-n-out" style="color:var(--text);min-width:20px">60</strong></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" id="tok-play" class="k-btn">Play</button>
+<button type="button" id="tok-again" class="k-btn">Start again</button>
+</div>
+<p id="tok-read" aria-live="polite" style="font-size:14px;color:var(--muted);margin:6px 0 0"></p>
 </div>
 <script>
 (function(){
- // Drawn at real size: one SVG unit is one CSS pixel. Wide: box beside the trace; narrow: trace below it.
- // Each step every token tries a random neighbouring spot; nobody steers. A fixed seed makes every run the same.
- // A wall splits the box, with a gap in the middle. All tokens start on the left.
- var WIDE_MIN=560,COLS=16,ROWS=10,MID=8,RATE=30,KEEP=200,EVERY=3,root=document.getElementById('tok'),
-  svg=document.getElementById('tok-svg'),g=document.getElementById('tok-g'),sN=document.getElementById('tok-n'),
-  btn=document.getElementById('tok-play'),again=document.getElementById('tok-again'),
-  m=null,owed=0,lastW=-1,mixed=false,playing=false,visible=true,raf=0,last=0,
-  reduce=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
- function still(){return !!(reduce&&reduce.matches);}
+ // The scene kit: what every scene with parts repeats (14b E2). The builder (scripts/scene-build.mjs) puts it, then
+ // the scene's own model and drawing, inside the one plain script element of the scene, and fills in the placeholders
+ // (constants G, prefix, data id). Labels are read as data with textContent and JSON.parse, and written with
+ // textContent only: a hostile label is shown as text and runs nothing.
+ function sceneKit(o){
+  var P=o.p,$=function(s){return document.getElementById(P+'-'+s);},
+   root=document.getElementById(P),fig=$('fig'),panel=$('panel'),layersBox=$('layers'),btn=$('play'),
+   reduce=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null,
+   K={$:$,root:root,fig:fig,layer:'every',sel:null,playing:false,data:null,rows:{},drawn:false},
+   visible=true,raf=0,last=0,lastW=-1,wasRest=true;
+  try{var d=document.getElementById(o.dataId);if(d)K.data=JSON.parse(d.textContent);}catch(e){K.data=null;}
+  if(!K.data||typeof K.data!=='object')K.data=null;
+  K.drawn=!!(K.data&&K.data.drawn);
+  if(K.data&&K.data.parts&&K.data.parts.forEach)K.data.parts.forEach(function(r){if(r&&o.parts.indexOf(r.part)>=0)K.rows[r.part]=r;});
+  function str(v){return typeof v==='string'?v:'';}
+  K.everyday=function(p){return str(K.rows[p]&&K.rows[p].everyday)||o.names[p];};
+  K.real=function(p){return str(K.rows[p]&&K.rows[p].real)||(K.drawn&&o.drawnNames?o.drawnNames[p]||'':'');};
+  K.concept=function(){return str(K.data&&K.data.concept)||'the real thing';};
+  K.still=function(){return !!(reduce&&reduce.matches);};
+  // ---- Drawing helpers: the build's projection, numbers to 0.1, a ring on a level plane ----
+  K.iso=function(x,y,z){return [G.O[0]+(x*G.SA-y*G.CA)*G.K,G.O[1]+((x*G.CA+y*G.SA)*G.SE-z*G.CE)*G.K];};
+  K.f=function(v){return Math.round(v*10)/10;};
+  K.pt=function(x,y,z){var p=K.iso(x,y,z);return K.f(p[0])+' '+K.f(p[1]);};
+  K.ring=function(cx,cy,r,z,n){var s='',i,a;for(i=0;i<n;i++){a=i/n*Math.PI*2;s+=(i?'L':'M')+K.pt(cx+r*Math.cos(a),cy+r*Math.sin(a),z);}return s+'Z';};
+  K.poly=function(pts,closed){var s='',i;for(i=0;i<pts.length;i++)s+=(i?'L':'M')+K.pt(pts[i][0],pts[i][1],pts[i][2]);return s+(closed?'Z':'');};
+  K.mark=function(el,on,name){if(!el)return;if(on)el.setAttribute(name||'data-on','');else el.removeAttribute(name||'data-on');};
+  // ---- Size: wide shows the whole drawing; narrow (a phone) may close in on a box the build names ----
+  function view(Wd){
+   if(Wd>=560||!G.NARROW)return {x:0,y:0,w:G.W,h:G.H};
+   var b=G.NARROW;return {x:b[0],y:b[1],w:b[2],h:b[3]};
+  }
+  K.size=function(){
+   var Wd=fig.clientWidth||600,v=view(Wd);lastW=Wd;
+   [].forEach.call(fig.querySelectorAll('svg[data-view]'),function(s){s.setAttribute('viewBox',K.f(v.x)+' '+K.f(v.y)+' '+K.f(v.w)+' '+K.f(v.h));});
+   var back=$('back');back.setAttribute('width',K.f(v.w));back.setAttribute('height',K.f(v.h));
+   back.setAttribute('data-layout',Wd>=560?'wide':'narrow');
+   K.view=v;
+   if(o.resized)o.resized(Wd,v);
+   K.tags();K.chips();
+  };
+  // ---- Tags: in "Real thing" and "Both", each mapped part is named on the picture, next to the point the build
+  // gives it (G.TAG: [x, y, side] in drawing units; side l, r, b or c). Placed in pixels and kept inside the figure.
+  K.tags=function(){
+   var Wd=fig.clientWidth||600,v=K.view,show=K.layer!=='every';
+   if(!v||!G.TAG)return;
+   var sc=Wd/v.w,Hd=v.h*sc,placed=[],small=Wd<560,num=0;
+   K.mark(fig,small&&show,'data-numbered');
+   o.parts.forEach(function(p){
+    var t=$('t-'+p),a=G.TAG[p],r=K.real(p),bad=!!(K.rows[p]&&K.rows[p].holds===false);
+    if(!t)return;
+    if(!show||!r||!a){t.style.display='none';return;}
+    num++; // counted before the view test, so badge numbers always match the chips'
+    var x=(a[0]-v.x)*sc,y=(a[1]-v.y)*sc;
+    if(x<0||x>Wd||y<0||y>Hd){t.style.display='none';return;}
+    // A part that does not hold is named as such, not with words that suggest it matches. On a phone six word tags
+    // would cover the picture, so each part gets a numbered badge and its chip below carries the same number.
+    t.textContent=small?String(num):bad?"Doesn't fit here":r.length>44?r.slice(0,43)+'…':r;
+    K.mark(t,small,'data-num');
+    t.style.maxWidth=small?'':Math.round(Math.max(120,Wd*0.42))+'px';
+    t.style.display='block';
+    var w=t.offsetWidth,h=t.offsetHeight,side=a[2],l=side==='l'?x-w-6:side==='r'?x+6:x-w/2,tp=side==='b'?y+6:y-h/2,
+     hit=function(top){return placed.some(function(q){return l<q.l+q.w+3&&l+w+3>q.l&&top<q.t+q.h+3&&top+h+3>q.t;});},
+     want,tries;
+    // No room on its side (near the picture's edge): the tag goes on the other side rather than over its part.
+    if(side==='r'&&l+w>Wd-2&&x-w-6>=2)l=x-w-6;else if(side==='l'&&l<2&&x+6+w<=Wd-2)l=x+6;
+    l=Math.max(2,Math.min(Wd-w-2,l));tp=Math.max(2,Math.min(Hd-h-2,tp));want=tp;
+    // Tags never cover each other: of the free slots (where it wants to be, or just above or below a placed tag),
+    // take the one nearest the part.
+    tries=[want];placed.forEach(function(q){tries.push(q.t+q.h+3,q.t-h-3);});
+    tries=tries.filter(function(top){return top>=2&&top<=Hd-h-2&&!hit(top);}).sort(function(m,n){return Math.abs(m-want)-Math.abs(n-want);});
+    if(tries.length)tp=tries[0];
+    placed.push({l:l,t:tp,w:w,h:h});
+    t.style.left=Math.round(l)+'px';t.style.top=Math.round(tp)+'px';
+    K.mark(t,p===K.sel);
+    K.mark(t,bad,'data-bad');
+   });
+  };
+  // ---- Layers and parts ----
+  K.applyLayer=function(){
+   fig.setAttribute('data-layer',K.layer);
+   if(K.drawn)fig.setAttribute('data-drawn','');
+   [].forEach.call(layersBox.querySelectorAll('button'),function(b){b.setAttribute('aria-checked',b.getAttribute('data-layer')===K.layer?'true':'false');});
+   if(o.layered)o.layered();
+   K.chips();K.showPart();K.draw();
+  };
+  // Chip words: the everyday name, or in "Real thing" the real one; on a phone, with the badge's number in front.
+  K.chips=function(){
+   var small=(fig.clientWidth||600)<560,num=0;
+   o.parts.forEach(function(p){
+    var t=o.names[p],r=K.real(p);
+    if(K.layer==='real'&&r)t=r.length>30?r.slice(0,29)+'…':r;
+    if(r&&G.TAG&&G.TAG[p])num++;
+    $('c-'+p).textContent=small&&K.layer!=='every'&&r&&G.TAG&&G.TAG[p]?num+' · '+t:t;
+   });
+  };
+  K.showPart=function(){
+   o.parts.forEach(function(p){var on=p===K.sel;K.mark($('p-'+p),on);K.mark($('c-'+p),on);});
+   if(o.picked)o.picked(K.sel);
+   K.mark(fig,!!K.sel,'data-dim');
+   K.tags();
+   if(!K.sel){panel.style.display='none';return;}
+   panel.style.display='block';
+   var r=K.real(K.sel),row=K.rows[K.sel];
+   $('pn').textContent=o.names[K.sel];
+   $('pe').textContent=K.layer==='real'&&r?'':o.inObject+K.everyday(K.sel);
+   $('pr').textContent=K.layer!=='every'&&r?K.concept().charAt(0).toUpperCase()+K.concept().slice(1)+': '+r:'';
+   $('ph').textContent=row&&row.holds===false?'This part does not hold.':'';
+  };
+  K.pick=function(p){K.sel=K.sel===p?null:p;K.showPart();};
+  // ---- Words and frames: the result line changes on a control, a button or on settling, never each frame ----
+  K.say=function(){var s=o.say(),el=$('read');if(el.textContent!==s)el.textContent=s;};
+  K.draw=function(){o.draw();};
+  function running(){return K.playing&&visible&&!document.hidden;}
+  function frame(now){
+   raf=0;if(!running())return;
+   var dt=last?Math.min((now-last)/1000,0.1):0;
+   last=now;o.advance(dt);
+   var rest=o.atRest();if(rest&&!wasRest)K.say();wasRest=rest;
+   K.draw();raf=requestAnimationFrame(frame);
+  }
+  K.sync=function(){
+   if(running()){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
+   else if(raf){cancelAnimationFrame(raf);raf=0;}
+   root.setAttribute('data-running',running()?'yes':'no');
+  };
+  K.label=function(){btn.textContent=K.still()?'Show result':K.playing?'Pause':'Play';};
+  K.settle=function(){o.settle();wasRest=true;};
+  // A control moved: words now; in reduced motion, jump straight to the result.
+  K.moved=function(){wasRest=o.atRest();if(K.still())K.settle();K.draw();K.say();};
+  K.play=function(){K.playing=true;K.label();K.sync();};
+  K.start=function(){
+   btn.addEventListener('click',function(){if(K.still())K.settle();else K.playing=!K.playing;K.label();K.sync();K.draw();K.say();});
+   [].forEach.call(layersBox.querySelectorAll('button'),function(b){b.addEventListener('click',function(){K.layer=b.getAttribute('data-layer');K.applyLayer();K.say();});});
+   o.parts.forEach(function(p){
+    var g=$('p-'+p);
+    g.addEventListener('click',function(){K.pick(p);});
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();K.pick(p);}});
+    $('c-'+p).addEventListener('click',function(){K.pick(p);});
+   });
+   if(!K.data||(!K.drawn&&!Object.keys(K.rows).length))layersBox.style.display='none';
+   if(reduce&&reduce.addEventListener)reduce.addEventListener('change',function(){if(K.still())K.playing=false;K.label();K.sync();K.draw();});
+   if(window.IntersectionObserver)new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting;K.sync();}).observe(root);
+   document.addEventListener('visibilitychange',K.sync);
+   K.size();K.label();K.applyLayer();K.sync();K.say();
+   if(window.ResizeObserver)new ResizeObserver(function(){if(fig.clientWidth!==lastW){K.size();K.draw();}}).observe(fig);
+  };
+  return K;
+ }
+// Random sharing of tokens, live. Drawn once by scripts/build_random_tokens.mjs; this script moves the marbles.
+ // Model (08e, unchanged): each step every token tries a random neighbouring spot; nobody steers. A fixed seed makes
+ // every run the same. The wall on the middle line lets tokens through only at the doorway (rows 3 to 6). All tokens
+ // start on the left. The result line changes on a button, a slider or the first time the sides even out.
+ var G={"O":[427.657,68.309],"K":4.14145,"SA":0.42262,"CA":0.90631,"SE":0.58779,"CE":0.80902,"W":600,"H":380,"COLS":16,"ROWS":10,"MID":8,"CELL":6,"NEAR":"left","NARROW":[28.8,0,542.4,345.5],"TAG":{"box":[412.6,12.1,"r"],"right":[492.1,193.7,"r"],"left":[191.9,276,"l"],"wall":[258,97.4,"l"],"gap":[300,150.4,"r"],"tokens":[169.9,186,"l"]}};
+ var NAMES={tokens:'Tokens',left:'Left half',right:'Right half',wall:'Wall',gap:'Gap in the wall',box:'Box'},
+  RATE=30,KEEP=200,EVERY=3,m=null,owed=0,mixed=false,
+  S=sceneKit({p:'tok',dataId:'random-tokens-data',parts:['tokens','left','right','wall','gap','box'],names:NAMES,
+   inObject:'In the box: ',draw:draw,say:words,advance:advance,atRest:function(){return mixed;},settle:settle,
+   resized:resized,picked:function(p){S.mark(far,p==='tokens');}}),
+  $=S.$,sN=$('n'),near=$('mb'),far=$('far'),trace=$('trace'),trBox=$('tr-box'),trMid=$('tr-mid'),trLine=$('tr-line'),
+  TH=84,TW=300,pool={near:[],far:[]};
+ // ---- Model ----
  function random(s){
   s.seed=(s.seed+0x6D2B79F5)|0;
   var t=Math.imul(s.seed^(s.seed>>>15),1|s.seed);
@@ -29,12 +283,12 @@
  }
  function fresh(){
   var s={seed:20261129,steps:0,tokens:[],trace:[1]},i,n=+sN.value;
-  for(i=0;i<n;i++)s.tokens.push({x:Math.floor(random(s)*MID),y:Math.floor(random(s)*ROWS)});
+  for(i=0;i<n;i++)s.tokens.push({x:Math.floor(random(s)*G.MID),y:Math.floor(random(s)*G.ROWS)});
   return s;
  }
  function share(s){
   var i,left=0;
-  for(i=0;i<s.tokens.length;i++)if(s.tokens[i].x<MID)left++;
+  for(i=0;i<s.tokens.length;i++)if(s.tokens[i].x<G.MID)left++;
   return left/s.tokens.length;
  }
  function through(y){return y>=3&&y<=6;}
@@ -43,95 +297,78 @@
   for(i=0;i<s.tokens.length;i++){
    p=s.tokens[i];way=Math.floor(random(s)*4);
    x=p.x+(way===0?1:way===1?-1:0);y=p.y+(way===2?1:way===3?-1:0);
-   if(x<0||x>=COLS||y<0||y>=ROWS)continue;
-   if((p.x<MID)!==(x<MID)&&!through(p.y))continue;
+   if(x<0||x>=G.COLS||y<0||y>=G.ROWS)continue;
+   if((p.x<G.MID)!==(x<G.MID)&&!through(p.y))continue;
    p.x=x;p.y=y;
   }
   s.steps++;
   if(s.steps%EVERY===0){s.trace.push(share(s));if(s.trace.length>KEEP)s.trace.shift();}
  }
- function rect(x,y,w,h,fill,stroke){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="var('+fill+')" stroke="var('+stroke+')" stroke-width="1.5"/>';}
- function line(x1,y1,x2,y2,w,c,dash){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var('+c+')" stroke-width="'+w+'"'+(dash?' stroke-dasharray="5 4"':'')+'/>';}
- function text(x,y,c,t,a){return '<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="12" fill="var('+c+')">'+t+'</text>';}
- function box(x0,w){
-  var cell=w/COLS,h=cell*ROWS,top=22,i,p,left=share(m),n=m.tokens.length;
-  var s=text(x0,14,'--text','Left: '+Math.round(left*100)+'%')+text(x0+w,14,'--text','Right: '+Math.round((1-left)*100)+'%','end');
-  s+=rect(x0,top,w,h,'--card','--muted');
-  s+=line(x0+MID*cell,top,x0+MID*cell,top+3*cell,3,'--muted');
-  s+=line(x0+MID*cell,top+7*cell,x0+MID*cell,top+h,3,'--muted');
-  var r=Math.max(2,Math.min(6,cell*(n>80?0.22:0.3)));
-  for(i=0;i<n;i++){
-   p=m.tokens[i];
-   // A small fixed offset per token, so tokens sharing a spot can still be told apart.
-   var dx=((i*37%11)-5)/14,dy=((i*53%11)-5)/14;
-   s+='<circle cx="'+(x0+(p.x+0.5+dx)*cell).toFixed(1)+'" cy="'+(top+(p.y+0.5+dy)*cell).toFixed(1)+'" r="'+r.toFixed(1)+'" fill="var(--node-line)"/>';
-  }
-  return [s,top+h];
- }
- function trace(x0,y0,w,h){
-  var pts='',i,mid=y0+h/2,s=text(x0,y0-8,'--muted','Share on the left over time');
-  s+=rect(x0,y0,w,h,'--card','--muted');
-  s+=line(x0,mid,x0+w,mid,1.5,'--base-line',true);
-  for(i=0;i<m.trace.length;i++)pts+=(i?'L':'M')+(x0+w*(i+KEEP-m.trace.length)/(KEEP-1)).toFixed(1)+' '+(y0+h-m.trace[i]*h).toFixed(1);
-  if(m.trace.length>1)s+='<path d="'+pts+'" fill="none" stroke="var(--node-line)" stroke-width="2"/>';
-  else s+='<circle cx="'+(x0+w-3)+'" cy="'+(y0+h-m.trace[0]*h+3)+'" r="3" fill="var(--node-line)"/>';
-  return s+text(x0,y0+h+18,'--base-line','Dashed: half on each side');
- }
- function draw(){
-  var W=root.clientWidth||594,s,H,b;
-  lastW=W;
-  if(W>=WIDE_MIN){b=box(4,320);s=b[0]+trace(340,30,W-348,b[1]-30);H=b[1]+28;}
-  else{var bw=Math.min(360,W-8);b=box(4,bw);s=b[0]+trace(4,b[1]+30,W-8,90);H=b[1]+148;}
-  svg.setAttribute('width',W);svg.setAttribute('height',H);
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);
-  svg.setAttribute('data-layout',W>=WIDE_MIN?'wide':'narrow');
-  g.innerHTML=s;
-  document.getElementById('tok-out').textContent=sN.value;
-  sN.setAttribute('aria-valuetext',sN.value+' tokens');
- }
- // The result line changes on a button press, a slider move or the first time the sides even out.
- function say(){
-  var n=m.tokens.length,pct=Math.round(share(m)*100),head='Left half: '+pct+'% of '+n+' tokens. ',said;
-  if(m.steps===0)said=head+'All start on the left.';
-  else if(n<=12)said=head+'Small groups jump around.';
-  else if(Math.abs(share(m)-0.5)<=0.08)said=head+'Spread out, and it stays that way on average.';
-  else said=head+'Still spreading out.';
-  var el=document.getElementById('tok-read');
-  if(el.textContent!==said)el.textContent=said;
- }
  function advance(dt){
   owed+=dt*RATE;
   while(owed>=1){owed-=1;tick(m);}
-  if(!mixed&&Math.abs(share(m)-0.5)<=0.08){mixed=true;say();}
+  if(!mixed&&Math.abs(share(m)-0.5)<=0.08)mixed=true;
  }
- function running(){return playing&&visible&&!document.hidden;}
- function frame(now){
-  raf=0;
-  if(!running())return;
-  var dt=last?Math.min((now-last)/1000,0.1):0;
-  last=now;advance(dt);draw();
-  raf=requestAnimationFrame(frame);
+ // Show result (reduced motion): long after the start.
+ function settle(){m=fresh();for(var i=0;i<1500;i++)tick(m);mixed=true;}
+ function restart(){m=fresh();owed=0;mixed=false;S.moved();}
+ // ---- Drawing ----
+ // One circle per marble, made once and reused; the near half's marbles are drawn over the wall, the far half's under it.
+ function circles(list,box,n){
+  while(list.length<n){var c=document.createElementNS(box.namespaceURI,'circle');c.setAttribute('class','tk');box.appendChild(c);list.push(c);}
+  for(var i=0;i<list.length;i++)list[i].style.display=i<n?'':'none';
  }
- function sync(){
-  if(running()){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
-  else if(raf){cancelAnimationFrame(raf);raf=0;}
-  root.setAttribute('data-running',running()?'yes':'no');
+ function drawTokens(){
+  var n=m.tokens.length,rw=G.CELL*(n>80?0.22:0.3),r=S.f(rw*G.K),i,p,wx,wy,side,
+   sides={near:[],far:[]};
+  for(i=0;i<n;i++){
+   p=m.tokens[i];
+   // A small fixed offset per token, so tokens sharing a spot can still be told apart.
+   wx=(p.y+0.5+((i*53%11)-5)/14)*G.CELL;wy=(G.COLS-p.x-0.5-((i*37%11)-5)/14)*G.CELL;
+   side=(p.x<G.MID)===(G.NEAR==='left')?'near':'far';
+   sides[side].push([wx*G.CA+wy*G.SA,S.iso(wx,wy,rw)]);
+  }
+  ['near','far'].forEach(function(k){
+   var list=sides[k],els=pool[k];
+   // Far first, so a nearer marble covers a farther one.
+   list.sort(function(a,b){return a[0]-b[0];});
+   circles(els,k==='near'?near:far,list.length);
+   for(i=0;i<list.length;i++){els[i].setAttribute('cx',S.f(list[i][1][0]));els[i].setAttribute('cy',S.f(list[i][1][1]));els[i].setAttribute('r',r);}
+  });
  }
- function label(){
-  btn.textContent=still()?'Show result':playing?'Pause':'Play';
+ // The trace, drawn at real size: one SVG unit is one CSS pixel.
+ function resized(){
+  TW=Math.max(120,(S.root.clientWidth||600)-2);
+  trace.setAttribute('width',TW);trace.setAttribute('height',TH);
+  trace.setAttribute('viewBox','0 0 '+TW+' '+TH);
+  trBox.setAttribute('width',TW-2);trBox.setAttribute('height',TH-2);
  }
- function restart(){m=fresh();owed=0;mixed=false;draw();say();}
- btn.addEventListener('click',function(){
-  if(still()){m=fresh();for(var i=0;i<1500;i++)tick(m);mixed=true;}else playing=!playing;
-  label();sync();draw();say();
- });
- again.addEventListener('click',restart);
- sN.addEventListener('input',restart);
- if(reduce&&reduce.addEventListener)reduce.addEventListener('change',function(){if(still())playing=false;label();sync();draw();});
- if(window.IntersectionObserver)new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting;sync();}).observe(root);
- document.addEventListener('visibilitychange',sync);
+ function drawTrace(){
+  var i,pts='',h=TH-12,y=function(v){return 6+h-v*h;},mid=S.f(y(0.5));
+  trMid.setAttribute('x1',4);trMid.setAttribute('x2',TW-4);trMid.setAttribute('y1',mid);trMid.setAttribute('y2',mid);
+  for(i=0;i<m.trace.length;i++)pts+=(i?'L':'M')+S.f(4+(TW-8)*(i+KEEP-m.trace.length)/(KEEP-1))+' '+S.f(y(m.trace[i]));
+  // One point is not a line: a short stroke at the right end shows where the trace starts.
+  if(m.trace.length===1)pts+='L'+S.f(TW-6)+' '+S.f(y(m.trace[0]));
+  trLine.setAttribute('d',pts);
+ }
+ function draw(){
+  var left=share(m);
+  drawTokens();drawTrace();
+  $('vals').textContent='Left: '+Math.round(left*100)+'% · Right: '+Math.round((1-left)*100)+'%';
+  $('n-out').textContent=sN.value;
+  sN.setAttribute('aria-valuetext',sN.value+' tokens');
+ }
+ function words(){
+  var n=m.tokens.length,pct=Math.round(share(m)*100),head='Left half: '+pct+'% of '+n+' tokens. ';
+  if(m.steps===0)return head+'All start on the left.';
+  if(n<=12)return head+'Small groups jump around.';
+  if(Math.abs(share(m)-0.5)<=0.08)return head+'Spread out, and it stays that way on average.';
+  return head+'Still spreading out.';
+ }
+ // The far half's marbles sit outside the Tokens part (under the wall), so a tap on them picks it too.
+ far.addEventListener('click',function(){S.pick('tokens');});
+ sN.addEventListener('input',restart);$('again').addEventListener('click',restart);
  m=fresh();
- label();sync();draw();say();
- if(window.ResizeObserver)new ResizeObserver(function(){if(root.clientWidth!==lastW)draw();}).observe(root);
+ S.start();
 })();
 </script>

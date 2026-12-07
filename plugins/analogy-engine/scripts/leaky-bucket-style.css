@@ -1,0 +1,9 @@
+#lb .gB{fill:none;stroke:color-mix(in srgb,var(--warn) 45%,var(--card))}
+#lb [data-over] #lb-rimline{stroke:var(--bad-line);stroke-width:2}
+#lb #lb-handle{transition:opacity .25s,transform .25s;cursor:pointer}
+#lb [data-dim] #lb-handle:not([data-on]),#lb [data-dim] #lb-spill{opacity:.35}
+#lb #lb-handle[data-on]{transform:translateY(-3px)}
+#lb #lb-handle[data-on] .pE{stroke:var(--node-line)}
+#lb g[data-part][data-on] .st{stroke-opacity:.75}
+#lb g[data-part][data-on] .wa{stroke-width:1.6;stroke-opacity:1}
+#lb [data-layer="real"] .st{stroke:color-mix(in srgb,var(--text) 70%,var(--card));stroke-opacity:.6}

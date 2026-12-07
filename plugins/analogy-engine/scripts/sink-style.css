@@ -1,0 +1,22 @@
+#sink #sink-water,#sink #sink-still{pointer-events:none}
+#sink .sw{fill:none;stroke:var(--node-line);stroke-width:1.3;stroke-opacity:.55}
+#sink .sh{fill:none;stroke:var(--card);stroke-width:1;stroke-opacity:.8}
+#sink .dm{fill:var(--node-line);fill-opacity:.3}
+#sink .lp{fill:none;stroke:color-mix(in srgb,var(--text) 62%,var(--card));stroke-width:1.2}
+#sink .cf{fill:var(--warn)}
+#sink .c0{fill:color-mix(in srgb,var(--warn) 55%,var(--text))}
+#sink .c1{fill:color-mix(in srgb,var(--warn) 68%,var(--text))}
+#sink .c2{fill:color-mix(in srgb,var(--warn) 80%,var(--text))}
+#sink .c3{fill:color-mix(in srgb,var(--warn) 90%,var(--text))}
+#sink .ct{fill:color-mix(in srgb,var(--warn) 70%,var(--card))}
+#sink .cd{fill:color-mix(in srgb,var(--warn) 45%,var(--text))}
+#sink .ce{fill:none;stroke:var(--text);stroke-width:.9}
+#sink .bk,#sink .bh{fill:black}
+#sink .bs{fill:white;opacity:.8}
+#sink .bd{fill:var(--warn)}
+#sink .bi{fill:var(--warn);opacity:.9}
+#sink .br{fill:none;stroke:var(--warn);stroke-width:1.2}
+#sink g[data-part][data-on] .lp,#sink g[data-part][data-on] .sw{stroke:var(--node-line);stroke-width:1.6}
+#sink [data-lip-lit] .lp{stroke:var(--bad-line);stroke-width:2.4}
+#sink [data-layer="real"] .sw{stroke:var(--warn);stroke-opacity:.9}
+#sink [data-layer="real"] .dm{fill:var(--text);fill-opacity:1}

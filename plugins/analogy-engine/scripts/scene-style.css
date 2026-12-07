@@ -1,0 +1,49 @@
+#SCENE svg path{stroke-linejoin:round;stroke-linecap:round}
+#SCENE .kf{fill:var(--card)}
+#SCENE .kt{fill:color-mix(in srgb,var(--text) 3%,var(--card))}
+#SCENE .k0{fill:color-mix(in srgb,var(--text) 24%,var(--card))}
+#SCENE .k1{fill:color-mix(in srgb,var(--text) 17%,var(--card))}
+#SCENE .k2{fill:color-mix(in srgb,var(--text) 11%,var(--card))}
+#SCENE .k3{fill:color-mix(in srgb,var(--text) 6%,var(--card))}
+#SCENE .w0{fill:color-mix(in srgb,var(--text) 34%,var(--card))}
+#SCENE .w1{fill:color-mix(in srgb,var(--text) 27%,var(--card))}
+#SCENE .w2{fill:color-mix(in srgb,var(--text) 20%,var(--card))}
+#SCENE .w3{fill:color-mix(in srgb,var(--text) 14%,var(--card))}
+#SCENE .kv{fill:color-mix(in srgb,var(--text) 72%,var(--card))}
+#SCENE .kh0{fill:var(--text);opacity:.07}
+#SCENE .kh,#SCENE .km,#SCENE .kl,#SCENE .kx{fill:none;stroke-width:.8}
+#SCENE .kh{stroke:var(--text)}
+#SCENE .km{stroke:color-mix(in srgb,var(--text) 62%,var(--card))}
+#SCENE .kl{stroke:color-mix(in srgb,var(--text) 42%,var(--card))}
+#SCENE .kx{stroke:color-mix(in srgb,var(--text) 22%,var(--card))}
+#SCENE .kd{fill:color-mix(in srgb,var(--text) 62%,var(--card))}
+#SCENE .kdv{fill:color-mix(in srgb,var(--text) 70%,var(--card))}
+#SCENE .kdc{fill:color-mix(in srgb,var(--text) 48%,var(--card))}
+#SCENE .pE{fill:none;stroke:color-mix(in srgb,var(--text) 62%,var(--card))}
+#SCENE .pB{fill:none;stroke:color-mix(in srgb,var(--text) 12%,var(--card))}
+#SCENE .pS{fill:none;stroke:var(--card);opacity:.9}
+#SCENE .wa{fill:var(--node);fill-opacity:.62;stroke:var(--node-line);stroke-width:.8;stroke-opacity:.7}
+#SCENE .st{fill:none;stroke:var(--node-line);stroke-opacity:.35;stroke-linecap:round}
+#SCENE .st2{fill:none;stroke:var(--card);stroke-opacity:.7;stroke-linecap:round}
+#SCENE .sp{fill:none;stroke:var(--node-line);stroke-width:.8;stroke-opacity:.6}
+#SCENE .gh{fill:none;stroke:var(--warn);stroke-width:2;stroke-dasharray:6 4}
+#SCENE g[data-part]{cursor:pointer;outline:none;transition:opacity .25s,transform .25s}
+#SCENE [data-dim] g[data-part]:not([data-on]),#SCENE [data-dim] .ks{opacity:.35}
+#SCENE .ks{transition:opacity .25s}
+#SCENE g[data-part][data-on]{transform:translateY(-3px)}
+#SCENE g[data-part][data-on] .kh,#SCENE g[data-part][data-on] .km,#SCENE g[data-part][data-on] .kl{stroke:var(--node-line);stroke-width:1.6}
+#SCENE g[data-part]:focus-visible .kf{stroke:var(--node-line);stroke-width:2}
+#SCENE g[data-part]:focus-visible{filter:drop-shadow(0 0 1.5px var(--node-line)) drop-shadow(0 0 1.5px var(--node-line))}
+#SCENE [data-layer="real"] .wa{fill:color-mix(in srgb,var(--text) 80%,var(--card))}
+#SCENE .k-btn{height:44px;min-width:88px;border:1px solid var(--muted);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 12px}
+#SCENE .k-chip{height:44px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 14px}
+#SCENE .k-lay{height:44px;flex:1;min-width:0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;padding:0 8px}
+#SCENE button[aria-checked="true"]{background:var(--node);color:var(--node-text);font-weight:600}
+#SCENE button[data-on]{border-color:var(--node-line);background:var(--node);color:var(--node-text)}
+#SCENE button:focus-visible,#SCENE input:focus-visible{outline:2px solid var(--node-line);outline-offset:2px}
+#SCENE .tg{position:absolute;font-size:13px;line-height:1.25;padding:3px 8px;border-radius:7px;background:var(--card);color:var(--text);border:1px solid var(--node-line);width:max-content;box-shadow:0 1px 4px color-mix(in srgb,var(--text) 20%,transparent)}
+#SCENE .tg[data-bad]{border-color:var(--bad-line);border-style:dashed}
+#SCENE .tg[data-on]{background:var(--node);color:var(--node-text)}
+#SCENE [data-dim] .tg:not([data-on]){opacity:.45}
+#SCENE .tg[data-num]{min-width:26px;height:26px;padding:0;border-radius:13px;text-align:center;line-height:24px;font-weight:600;background:var(--node);color:var(--node-text)}
+#SCENE .tg[data-num][data-bad]{background:var(--card);color:var(--bad-text)}

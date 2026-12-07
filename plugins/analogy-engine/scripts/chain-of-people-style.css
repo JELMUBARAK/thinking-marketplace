@@ -1,0 +1,8 @@
+#cop .cp{transition:opacity .35s}
+#cop .gp{fill:none;stroke:var(--bad-line);stroke-width:1.4;stroke-dasharray:5 4}
+#cop .ch{fill:none;stroke:var(--card);stroke-opacity:.85}
+#cop .nw{fill:none;stroke:var(--node-line)}
+#cop .nk{fill:none;stroke:var(--back);stroke-linecap:round}
+#cop .sl{fill:var(--warn-bg);stroke:var(--warn);stroke-width:1.2}
+#cop .an{fill:color-mix(in srgb,var(--back) 30%,var(--card));stroke:var(--back);stroke-width:1.2}
+#cop g[data-part][data-on] .sl,#cop g[data-part][data-on] .an{stroke-width:2.2}
