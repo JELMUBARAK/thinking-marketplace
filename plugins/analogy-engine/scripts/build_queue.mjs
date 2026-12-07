@@ -153,9 +153,9 @@ const back = [
 ].join("\n");
 
 const tags = (list) => Object.fromEntries(Object.entries(list).map(([id, [pt, side]]) => [id, [...at(pt).map((v) => +v.toFixed(1)), side]]));
-// On a phone the view closes in on the counter, the clerk, the sign and the line, as far as the door.
+// On a phone the view closes in on the counter, the clerk, the sign and the front of the line.
 const narrow = (() => {
-  const pts = [[BX, SIGN.y0 - 4, SIGN.z1 + 4], [BX, SIGN.y1 + 4, SIGN.z1 + 4], [CUST[0] + 6, CUST[1] - 6, 0], [DESK.x + DESK.w + 2, DESK.y - 3, 0], [DESK.x + DESK.w + 2, DESK.y - 3, DESK_Z + 2], [LANE_X + 6, SLOTS[4][1] + 6, 0], [BX, SLOTS[4][1] + 6, 30], [BX + 2.4, DOOR.y1 + 2, 0], [BX + 2.4, DOOR.y1 + 2, DOOR.z1 + 10]].map(at);
+  const pts = [[BX, SIGN.y0 - 4, SIGN.z1 + 4], [BX, SIGN.y1 + 4, SIGN.z1 + 4], [CUST[0] + 6, CUST[1] - 6, 0], [DESK.x + DESK.w + 2, DESK.y - 3, 0], [DESK.x + DESK.w + 2, DESK.y - 3, DESK_Z + 2], [LANE_X + 6, SLOTS[4][1] + 6, 0], [BX, SLOTS[4][1] + 6, 30]].map(at);
   const xs = pts.map((q) => q[0]);
   const ys = pts.map((q) => q[1]);
   const pad = 8;
