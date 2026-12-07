@@ -21,3 +21,5 @@ jobs:
           python-version: "3.14"
       - name: thinking-system tests
         run: python -m unittest discover -s plugins/thinking-system/tests -v
+      - name: analogy-engine tests
+        run: python -m unittest discover -s plugins/analogy-engine/tests -v

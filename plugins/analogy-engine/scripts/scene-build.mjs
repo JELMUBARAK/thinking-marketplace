@@ -128,7 +128,10 @@ export function compact(d) {
   let py = 0;
   for (const [, cmd, args] of d.matchAll(/([MLZ])([^MLZ]*)/g)) {
     if (cmd === "Z") { out += "z"; continue; }
-    const [x, y] = args.trim().split(/[ ,]+/).map((v) => Math.round(Number(v) * 10) / 10);
+    const pair = args.trim().split(/[ ,]+/);
+    // One pair per command: more would be dropped without a word, and the shape would silently change.
+    if (pair.length !== 2) throw new Error(`compact(): ${cmd} takes one coordinate pair, got "${args.trim().slice(0, 40)}"`);
+    const [x, y] = pair.map((v) => Math.round(Number(v) * 10) / 10);
     if (cmd === "M") { out += `M${num(x)} ${num(y)}l`; }
     else { const dx = x - px; const dy = y - py; out += (out.endsWith("l") ? "" : " ") + `${num(dx)}${num(dy).startsWith("-") ? "" : " "}${num(dy)}`; }
     px = x;
@@ -154,10 +157,14 @@ export const partOf = (prefix, id, name, inner) =>
  *   ""), defs, between (markup between the two SVGs, such as a canvas), under (markup right under the picture, such as
  *   a trace), after (markup under the controls, such as a
  *   trace or a "where it breaks" list), parts: [[id, name]], sliders: [{ id, label, min, max, value }], buttons:
- *   [[id, text]] (Play first), consts, live (the scene's script file), css (extra scene CSS file, optional), comment }
+ *   [[id, text]] (Play first), consts, live (the scene's script file), css (extra scene CSS file, optional), comment,
+ *   frontReadable (the front SVG holds a part, so it is not hidden from screen readers; hide its decoration yourself) }
  */
 export function writeScene(scene) {
   const { id, prefix: p } = scene;
+  // A part can take focus, so it must never sit in a layer screen readers are told to skip.
+  if (scene.front && !scene.frontReadable && scene.front.includes("data-part="))
+    throw new Error(`writeScene(${id}): a part is in the front layer, which is aria-hidden`);
   const shared = readFileSync(path.join(here, "scene-style.css"), "utf8");
   const own = scene.css ? readFileSync(path.join(here, scene.css), "utf8") : "";
   const css = (shared + own).replaceAll("#SCENE", `#${p}`).trim();
@@ -175,10 +182,10 @@ export function writeScene(scene) {
 ${css}
 </style>
 ${scene.comment ? `<!-- ${scene.comment} -->\n` : ""}<div id="${p}-fig" style="position:relative">
-<svg id="${p}-back" data-view style="display:block;width:100%;height:auto" role="img" aria-label="${scene.label}">
+<svg id="${p}-back" data-view style="display:block;width:100%;height:auto" role="group" aria-label="${scene.label}">
 ${scene.defs ? `<defs>${scene.defs}</defs>\n` : ""}${scene.back}
 </svg>
-${scene.between ?? ""}${scene.front ? `<svg id="${p}-front" data-view style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">
+${scene.between ?? ""}${scene.front ? `<svg id="${p}-front" data-view style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"${scene.frontReadable ? "" : ' aria-hidden="true"'}>
 ${scene.front}
 </svg>
 ` : ""}<div id="${p}-tags" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden">
@@ -186,12 +193,12 @@ ${scene.parts.map(([part]) => `<span id="${p}-t-${part}" class="tg" style="displ
 </div>
 </div>
 ${scene.under ?? ""}<div id="${p}-layers" role="radiogroup" aria-label="Layer" style="display:flex;gap:4px;padding:3px;margin:8px 0 6px;border:1px solid var(--border);border-radius:10px">
-<button type="button" id="${p}-l-every" role="radio" aria-checked="true" data-layer="every" class="k-lay">Everyday</button>
-<button type="button" id="${p}-l-real" role="radio" aria-checked="false" data-layer="real" class="k-lay">Real thing</button>
-<button type="button" id="${p}-l-both" role="radio" aria-checked="false" data-layer="both" class="k-lay">Both</button>
+<button type="button" id="${p}-l-every" role="radio" aria-checked="true" tabindex="0" data-layer="every" class="k-lay">Everyday</button>
+<button type="button" id="${p}-l-real" role="radio" aria-checked="false" tabindex="-1" data-layer="real" class="k-lay">Real thing</button>
+<button type="button" id="${p}-l-both" role="radio" aria-checked="false" tabindex="-1" data-layer="both" class="k-lay">Both</button>
 </div>
 <div id="${p}-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">
-${scene.parts.map(([part, name]) => `<button type="button" id="${p}-c-${part}" data-part="${part}" class="k-chip">${name}</button>`).join("\n")}
+${scene.parts.map(([part, name]) => `<button type="button" id="${p}-c-${part}" data-part="${part}" aria-pressed="false" class="k-chip">${name}</button>`).join("\n")}
 </div>
 <div id="${p}-panel" style="display:none;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:14px">
 <strong id="${p}-pn" style="color:var(--text)"></strong>

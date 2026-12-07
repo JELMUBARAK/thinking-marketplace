@@ -32,6 +32,7 @@
  function drawWater(){
   var z=zw(),wet=level>0.005,q=outflow(level),w=inflow(),i,t,s;
   water.setAttribute('d',wet?S.ring(G.BX,G.BY,rOut(z)-G.T,z,72):'');
+  S.hide('water',!wet);S.hide('inflow',!(w>0));
   ripple.setAttribute('d',wet&&w>0?S.ring(G.SP[0],G.SP[1],2.5+3.5*((flowed*1.6)%1),z+0.2,24):'');
   // The tap's stream, as thick as the flow; light dashes run down it so flow shows even when the level holds.
   if(w>0){
@@ -44,10 +45,11 @@
   var hx=G.HOLE[0],hy=G.HOLE[1],hz=G.HOLE[2],ha=G.HOLE[3],tx=-Math.sin(ha),ty=Math.cos(ha),hr=0.7+(+sLeak.value)*0.32,pts=[];
   for(i=0;i<20;i++){t=i/20*Math.PI*2;pts.push([hx+0.3*Math.cos(ha)+tx*hr*Math.cos(t),hy+0.3*Math.sin(ha)+ty*hr*Math.cos(t),hz+hr*Math.sin(t)]);}
   holeEl.setAttribute('d',S.poly(pts,true));
-  // The jet: water thrown out of the hole falls in an arc; it reaches further when the bucket is fuller.
+  // The jet: water thrown out of the hole falls in an arc; it reaches further when the bucket is fuller. At low water
+  // it starts at the surface, never above it.
   if(wet&&q>0.05){
-   var u=7*Math.sqrt(level),T=Math.sqrt(2*hz),dx=Math.cos(ha),dy=Math.sin(ha),j=[],end;
-   for(i=0;i<=14;i++){t=T*i/14;j.push([hx+dx*u*t,hy+dy*u*t,hz-t*t/2]);}
+   var u=7*Math.sqrt(level),from=Math.min(hz,z),T=Math.sqrt(2*from),dx=Math.cos(ha),dy=Math.sin(ha),j=[],end;
+   for(i=0;i<=14;i++){t=T*i/14;j.push([hx+dx*u*t,hy+dy*u*t,from-t*t/2]);}
    end=j[j.length-1];s=S.poly(j,false);
    var jw=(0.6+hr)*G.K*0.8;
    jet.setAttribute('d',s);jet.setAttribute('stroke-width',f(jw));

@@ -48,6 +48,12 @@
  // Show result (reduced motion): long after the start.
  function settle(){m=fresh();for(var i=0;i<1500;i++)tick(m);mixed=true;}
  function restart(){m=fresh();owed=0;mixed=false;S.moved();}
+ // Start again. In reduced motion a restart would jump straight back to the same result, so it shows the start.
+ function again(){
+  if(!S.still()){restart();return;}
+  m=fresh();owed=0;mixed=false;S.draw();
+  $('read').textContent='Started again with '+m.tokens.length+' tokens.';
+ }
  // ---- Drawing ----
  // One circle per marble, made once and reused; the near half's marbles are drawn over the wall, the far half's under it.
  function circles(list,box,n){
@@ -103,6 +109,6 @@
  }
  // The far half's marbles sit outside the Tokens part (under the wall), so a tap on them picks it too.
  far.addEventListener('click',function(){S.pick('tokens');});
- sN.addEventListener('input',restart);$('again').addEventListener('click',restart);
+ sN.addEventListener('input',restart);$('again').addEventListener('click',again);
  m=fresh();
  S.start();

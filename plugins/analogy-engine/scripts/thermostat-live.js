@@ -6,7 +6,7 @@
  var NAMES={thermostat:'Thermostat','set-point':'Set point',signal:'Signal wire',heater:'Heater',room:'Room temperature',window:'Window'},
   DT=0.1,OUTSIDE=12,COOL=0.08,HEAT=1.6,KEEP=200,m=null,owed=0,flowed=0,reached=false,
   S=sceneKit({p:'th',dataId:'/*DATA_ID*/',parts:['thermostat','set-point','signal','heater','room','window'],names:NAMES,
-   inObject:'In the room: ',draw:draw,say:words,advance:advance,atRest:function(){return true;},settle:settle,resized:resized}),
+   inObject:'In the room: ',draw:draw,say:words,advance:advance,atRest:function(){return true;},settle:settle,resized:resized,preview:preview}),
   $=S.$,f=S.f,sSet=$('set'),sDelay=$('delay'),needle=$('needle'),led=$('led'),mark=$('set-mark'),msg=$('msg'),
   glow=$('glow'),waves=$('waves'),air=$('air'),draught=$('draught'),
   trace=$('trace'),trBox=$('tr-box'),trSet=$('tr-set'),trLine=$('tr-line'),TH=84,TW=300,WL=[],WTOT=0;
@@ -33,6 +33,8 @@
   if(!reached&&m.temp>=+sSet.value-0.5){reached=true;S.say();}
  }
  function settle(){m=simulate(60);reached=true;}
+ // A slider moved while paused (08e): the picture shows the room under the new settings; Play runs on from there.
+ function preview(){m=simulate(40);reached=true;owed=0;}
  // ---- Drawing ----
  function onWall(r,t,dy){return [G.T[0]+dy,G.T[1]-r*Math.cos(t),G.T[2]+r*Math.sin(t)];}
  function angleOf(deg){var d=Math.max(G.LOW,Math.min(G.HIGH,deg));return (225-(d-G.LOW)/(G.HIGH-G.LOW)*270)*Math.PI/180;}
@@ -45,7 +47,9 @@
  }
  function stretch(t0,t1){var pts=[],n=Math.max(2,Math.ceil((t1-t0)*40)),i;for(i=0;i<=n;i++)pts.push(along(t0+(t1-t0)*i/n));return S.poly(pts,false);}
  function drawRoom(){
-  var set=+sSet.value,t=m.temp,q=m.queue,n=q.length,i,j,d='';
+  var set=+sSet.value,t=m.temp,q=m.queue,n=q.length,i,j,d='',
+   // The whole wire holds the delay's worth of messages, so just after the start only the thermostat end is lit.
+   whole=Math.max(n,Math.round(+sDelay.value/DT)+1);
   needle.setAttribute('d',S.poly([onWall(0,0,3.7),onWall(6.4,angleOf(t),3.7)],false));
   var a=angleOf(set),tip=onWall(6.4,a,3.8),l=onWall(9.6,a+0.2,3.8),r=onWall(9.6,a-0.2,3.8);
   mark.setAttribute('d',S.poly([tip,l,r],true));
@@ -53,7 +57,7 @@
   // The message on its way: the newest state leaves the thermostat, the oldest reaches the heater.
   for(i=0;i<n;i=j){
    j=i;while(j<n&&q[j]===q[i])j++;
-   if(q[i])d+=stretch((n-j)/n,(n-i)/n);
+   if(q[i])d+=stretch((n-j)/whole,(n-i)/whole);
   }
   msg.setAttribute('d',d);
   glow.style.display=m.warm?'':'none';

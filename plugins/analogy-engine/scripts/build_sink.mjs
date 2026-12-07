@@ -306,11 +306,12 @@ const back = [
 ].join("\n");
 
 const front = [
-  `<g clip-path="url(#sink-clip)"><g id="sink-cork" style="display:none">${cork()}</g></g>`,
-  `<g class="ks"><g id="sink-cork-rest">${cork()}</g></g>`,
+  // The front layer holds the "Water coming in" part, so it is readable; its decoration is hidden one by one.
+  `<g aria-hidden="true" clip-path="url(#sink-clip)"><g id="sink-cork" style="display:none">${cork()}</g></g>`,
+  `<g aria-hidden="true" class="ks"><g id="sink-cork-rest">${cork()}</g></g>`,
   part("inflow", "Water coming in", `<path id="sink-stream" class="st" d=""/><path id="sink-stream2" class="st2" d=""/><path id="sink-splash" class="sp" d=""/>`),
-  `<g id="sink-spout" data-of="tap">${spout()}</g>`,
-  `<path id="sink-ghost" class="gh" d=""/>`,
+  `<g aria-hidden="true" id="sink-spout" data-of="tap">${spout()}</g>`,
+  `<path aria-hidden="true" id="sink-ghost" class="gh" d=""/>`,
 ].join("\n");
 
 // The shader's camera distance is chosen so its shadow (impact radius about 2.6) is the drain lip's size.
@@ -380,6 +381,7 @@ writeScene({
   back,
   between: `<canvas id="sink-gl" style="display:none;position:absolute;pointer-events:none"></canvas>\n`,
   front,
+  frontReadable: true,
   parts: [["tap", "Tap"], ["inflow", "Water coming in"], ["basin", "Basin"], ["swirl", "Swirl"], ["drain-lip", "Drain lip"], ["drain", "Drain"]],
   sliders: [{ id: "in", label: "Water in", min: 0, max: 10, value: 6 }],
   buttons: [["play", "Play"], ["drop", "Drop a cork"]],

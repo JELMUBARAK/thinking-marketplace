@@ -32,7 +32,7 @@ A scene is one HTML fragment with one root `<div id="prefix">`, an SVG, controls
 - Starts paused on a still frame that already teaches something. Motion uses `requestAnimationFrame` stepped by elapsed time (at most 0.1 s); random behaviour uses a fixed seed.
 - Pauses when off screen or the tab is hidden. With reduced motion the button reads "Show result" and jumps to the settled state.
 - No key may match two machines in `references/machines.md`.
-- Scenes with parts (the sink, `scripts/build_sink.mjs`): each part is an SVG group with `data-part`, focusable, with a chip under the scene; the card passes labels as `<script type="application/json" id="<scene id>-data">`, written with `textContent` only. Layers: Everyday, Real thing, Both. Code copied from elsewhere keeps its licence in `drawings/licences/`.
+- Scenes with parts (the sink, `scripts/build_sink.mjs`): each part is an SVG group with `data-part`, focusable, with a chip under the scene; the card passes labels as `<script type="application/json" id="<scene id>-data">`, written with `textContent` only. Layers: Everyday, Real thing, Both. The layer switch is one tab stop: the arrow keys move between layers, Home and End go to the first and last. A part that is not drawn at the moment leaves the tab order and takes no taps (`K.hide`); its chip still works. Code copied from elsewhere keeps its licence in `drawings/licences/`.
 
 ## Eval runs (scores that count)
 

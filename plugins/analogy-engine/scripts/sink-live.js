@@ -39,12 +39,15 @@
    }
   }
   swirl.setAttribute('d',s);
+  // Over the black hole the swirl part is where the disc is tapped, so it stays even with the basin dry.
+  S.hide('swirl',!s&&!showsHole());
   // A sheen: short light streaks running along the arms toward the drain.
   sheen.setAttribute('d',s);
   sheen.setAttribute('stroke-dasharray','5 23');
   sheen.setAttribute('stroke-dashoffset',f(-flowed*(10+80*q)%28));
   dimple.setAttribute('d',level>0.02&&q>0.01?ring(2+6*q/0.25,z+0.2,32):'');
   var w=inflow(),top=iso(G.AER[0]+1,G.AER[1],G.AER[2]-7),bot=iso(G.AER[0]+1,G.AER[1],z);
+  S.hide('inflow',!(w>0));
   if(w>0){
    var sw=(1.2+w*22)*G.K*0.5,sd='M'+f(top[0])+' '+f(top[1])+'L'+f(bot[0])+' '+f(bot[1]);
    stream.setAttribute('d',sd);stream.setAttribute('stroke-width',f(sw));
@@ -73,12 +76,13 @@
  // ---- The cork ----
  function dropCork(){
   var z=zw();
-  cork={r:Math.max(G.LIP+6,rAt(z)-9),a:0.35,z:z,fade:1,gone:false,over:false,t:0};
+  cork={r:Math.max(G.LIP+6,rAt(z)-9),a:0.35,z:level>0.01?z:-G.DEPTH+1.4,fade:1,gone:false,over:false,t:0};
   corkRest.style.display='none';
   root.removeAttribute('data-lip-lit');fig.removeAttribute('data-lip-lit');
   drop.textContent='Drop another cork';
   overNote=false;
-  if(S.still()){cork.over=true;cork.gone=true;overNote=true;fig.setAttribute('data-lip-lit','');}
+  // Reduced motion shows the outcome at once, but only water carries a cork: in a dry basin it rests.
+  if(S.still()&&level>0.01){cork.over=true;cork.gone=true;overNote=true;fig.setAttribute('data-lip-lit','');}
  }
  function corkStep(dt){
   if(!cork||cork.gone)return;
@@ -174,6 +178,7 @@
  function words(){
   var hole=showsHole();
   if(overNote)return hole?'Past the event horizon: nothing comes back, not even light.':'Over the drain lip: nothing comes back.';
+  if(cork&&!cork.gone&&!cork.over&&level<=0.01)return 'The cork rests in the dry basin: only water carries it.';
   if(cork&&!cork.gone)return 'The cork circles faster as it nears the drain lip.';
   if(inflow()===0&&level<0.01)return 'Empty: no water in, nothing to swirl.';
   if(atRest())return 'Water in '+sIn.value+': the level holds at '+Math.round(level/0.95*100)+'%, as much drains out as comes in.';
@@ -185,12 +190,18 @@
  }
  // ---- Loop ----
  function advance(dt){step(dt);flowed+=dt;phase+=dt*(0.4+6*outflow(level));glTime+=dt;corkStep(dt);}
- function settle(){for(var i=0;i<800&&!atRest();i++)step(0.1);}
+ function settle(){
+  for(var i=0;i<800&&!atRest();i++)step(0.1);
+  // Reduced motion: a cork that was resting when water arrives is carried over the lip, as one dropped into water is.
+  if(S.still()&&cork&&!cork.gone&&level>0.01){cork.over=true;cork.gone=true;overNote=true;fig.setAttribute('data-lip-lit','');}
+ }
+ // A lost WebGL context (a busy or sleeping device) shows the still picture; a restored one draws the hole again.
+ cv.addEventListener('webglcontextlost',function(e){e.preventDefault();gl=null;glOk=false;layered();});
+ cv.addEventListener('webglcontextrestored',function(){glOk=null;layered();S.draw();});
  drop.addEventListener('click',function(){dropCork();if(!S.still())S.play();S.draw();S.say();});
  sIn.addEventListener('input',function(){overNote=false;S.moved();});
  spout.addEventListener('click',function(){S.pick('tap');});
  spout.style.pointerEvents='auto';
- $('p-inflow').style.pointerEvents='auto';
  level=target();
  (function(){var o=iso(0,0,0),p=iso(G.REST[0],G.REST[1],0);corkRest.setAttribute('transform','translate('+f(p[0]-o[0])+' '+f(p[1]-o[1])+')');})();
  S.start();

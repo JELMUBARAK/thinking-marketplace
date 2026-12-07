@@ -7,7 +7,7 @@
  var NAMES={door:'Door',line:'Waiting line',rope:'Rope barrier',desk:'Counter',clerk:'Clerk',sign:'Now serving sign'},
   DT=0.1,SPEED=5,m=null,owed=0,lamp=0,
   S=sceneKit({p:'q',dataId:'/*DATA_ID*/',parts:['door','line','rope','desk','clerk','sign'],names:NAMES,
-   inObject:'In the room: ',draw:draw,say:words,advance:advance,atRest:function(){return true;},settle:settle}),
+   inObject:'In the room: ',draw:draw,say:words,advance:advance,atRest:function(){return true;},settle:settle,preview:preview}),
   $=S.$,sArr=$('arr'),sSrv=$('srv'),bar=$('bar'),cust=$('cust'),lampEl=$('lamp'),slots=[],i;
  for(i=0;i<G.SLOTS;i++)slots.push($('s'+i));
  // ---- Model ----
@@ -40,12 +40,17 @@
  }
  // Show result (reduced motion): ten minutes under these rates.
  function settle(){m=simulate(600);lamp=0;}
+ // A slider moved while paused (08e): the picture shows a minute under the new rates; Play runs on from there.
+ function preview(){m=simulate(60);owed=0;lamp=0;}
  // ---- Drawing ----
  function clock(t){t=Math.floor(t);return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);}
  function draw(){
   var shown=Math.min(m.waiting,G.SLOTS),share=m.left>0&&m.took>0?Math.min(1,Math.max(0,1-m.left/m.took)):0;
-  for(i=0;i<G.SLOTS;i++)slots[i].style.opacity=i<shown?'1':'0';
+  // A person not in the picture takes no tap; with nobody waiting, the line is no tab stop either.
+  for(i=0;i<G.SLOTS;i++){slots[i].style.opacity=i<shown?'1':'0';slots[i].style.pointerEvents=i<shown?'':'none';}
+  S.hide('line',shown===0);
   cust.style.opacity=m.left>0?'1':'0';
+  cust.style.pointerEvents=m.left>0?'':'none';
   S.mark(lampEl,lamp>0,'data-lit');
   // The sign's bar: how far the person at the counter has been served. It never runs past its track.
   bar.setAttribute('d',share>0?S.poly([[G.BAR[0],G.BAR[1],G.BAR[3]],[G.BAR[0],G.BAR[1]+(G.BAR[2]-G.BAR[1])*share,G.BAR[3]]],false):'');
