@@ -181,12 +181,15 @@ def cmd_stats(tag=None):
         avg = sum(ratios) / len(ratios)
         word = "over" if avg > 0 else "under"
         print(f"Cost estimates: actual came in {abs(avg) * 100:.0f}% {word} expected on average (n={len(ratios)}).")
-    # Probability calibration: predictions [{claim, p, came_true}]
+    # Probability calibration: predictions [{claim, p, came_true}]. Only a true or false outcome is scored: a missing
+    # or null came_true means it can't be told (for example the plan never ran), and is left out, not counted as false.
     preds = []
     for r in rows:
         for p in r.get("predictions", []):
+            if not isinstance(p.get("came_true"), bool):
+                continue
             try:
-                preds.append((float(p["p"]), bool(p["came_true"])))
+                preds.append((float(p["p"]), p["came_true"]))
             except (KeyError, TypeError, ValueError):
                 pass
     if preds:
