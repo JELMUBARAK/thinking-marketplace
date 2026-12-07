@@ -400,8 +400,12 @@ SOFTWARE.
   var q=outflow(level),z=zw();
   if(!cork.over){
    cork.z=level>0.01?z:-G.DEPTH+1.4;
-   cork.a+=dt*(260+5200*q)/(cork.r*cork.r);
-   cork.r-=dt*(1.5+520*q)/cork.r*4;
+   // Only water carries the cork: with the basin dry it stays where it lies. It keeps moving while water remains,
+   // including after the tap closes and the basin drains.
+   if(level>0.01){
+    cork.a+=dt*(260+5200*q)/(cork.r*cork.r);
+    cork.r-=dt*(1.5+520*q)/cork.r*4;
+   }
    cork.r=Math.min(cork.r,rAt(cork.z)-6);
    if(cork.r<=G.LIP){cork.r=G.LIP*0.55;cork.over=true;cork.t=0;overNote=true;fig.setAttribute('data-lip-lit','');S.say();}
   }else{

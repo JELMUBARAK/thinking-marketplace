@@ -79,7 +79,9 @@
   for(i=0;i<history.length;i++)pts+=(i?'L':'M')+f(4+(TW-8)*(i+KEEP-history.length)/(KEEP-1))+' '+f(6+h-history[i]*h);
   trLine.setAttribute('d',pts);
   $('tr-cap').textContent='Dashed: steady level, '+Math.round(target()*100)+'%';
-  $('vals').textContent='In '+inflow()+', out '+outflow(level).toFixed(1)+' each second; '+Math.round(level*100)+'% full';
+  // Out is the leak only; when the bucket overflows, what comes in beyond the leak spills over the rim, so say so.
+  var leak=outflow(level),spill=over()?Math.max(0,inflow()-leak):0;
+  $('vals').textContent='In '+inflow()+', '+(spill>0?'leaks '+leak.toFixed(1)+' and spills '+spill.toFixed(1):'out '+leak.toFixed(1))+' each second; '+Math.round(level*100)+'% full';
  }
  function draw(){
   drawWater();drawTrace();
