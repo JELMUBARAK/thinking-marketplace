@@ -50,7 +50,7 @@ def clean_break(s):
 
 
 def find_drawing(machine):
-    """drawings/index.json maps a scene id to {file, name, keys, parts, drawnFor}; keys are name fragments it serves."""
+    """drawings/index.json maps a scene id to {file, name, keys, parts, drawnFor, about}; keys are name fragments it serves (about is for the matcher, not read here)."""
     try:
         index = json.load(open(os.path.join(DRAWINGS, "index.json"), encoding="utf-8"))
     except Exception:

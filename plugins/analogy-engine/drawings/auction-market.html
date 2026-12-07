@@ -291,8 +291,9 @@
   while(sinceSample>=GAP){sinceSample-=GAP;history.push(price);if(history.length>KEEP)history.shift();}
  }
  function advance(dt){time+=dt;step(dt);}
- // Show result (reduced motion): the price where money and goods balance, and the board's line drawn to it.
- function settle(){for(var j=0;j<KEEP;j++)step(GAP);price=target();history[history.length-1]=price;}
+ // Show result (reduced motion): the price where money and goods balance, and the board's line drawn to it. The clock
+ // moves on by the years that line covers, so it never says "Year 0" under a finished curve.
+ function settle(){for(var j=0;j<KEEP;j++)step(GAP);time+=KEEP*GAP;price=target();history[history.length-1]=price;}
  // ---- Drawing ----
  function boardZ(v){return G.BOARD[3]+(G.BOARD[4]-G.BOARD[3])*Math.min(1,v/MAXP);}
  function boardY(j){return G.BOARD[1]+(G.BOARD[2]-G.BOARD[1])*j/(KEEP-1);}
@@ -357,10 +358,12 @@
  function words(){
   // At rest the line names the settled price (the target), as the board settles there: within 1% it would
   // otherwise say 178 while the board's line reads 180.
-  var t=target(),pct=Math.round(100*100/t);
+  // With the switch on and prices at rest (or in reduced motion, which jumps to rest), the line says what the switch
+  // does and does not do, so pressing it is never silent: it speeds a rise, it does not move where prices settle.
+  var t=target(),pct=Math.round(100*100/t),early=expect?' Expecting rises makes bidders bid early: it speeds a rise, not where prices settle.':'';
   if(atRest()){
-   if(Math.round(t)===100)return 'Prices steady at 100: money and goods are in balance.';
-   return 'Prices settled at '+Math.round(t)+'. The IOU still says 100, so it buys '+pct+'% of what it did.';
+   if(Math.round(t)===100)return 'Prices steady at 100: money and goods are in balance.'+early;
+   return 'Prices settled at '+Math.round(t)+'. The IOU still says 100, so it buys '+pct+'% of what it did.'+early;
   }
   if(t>price)return expect?'Prices rising fast: bidders expect more rises and bid early.':'Prices rising: more money is chasing each lot.';
   return 'Prices falling: less money is chasing each lot.';
