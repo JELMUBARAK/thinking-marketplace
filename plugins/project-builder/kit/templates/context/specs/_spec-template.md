@@ -14,6 +14,16 @@ Good: "Create sign-in and sign-up pages using Clerk components. Desktop has a tw
 [Visual or output decisions for this unit. Reference ui-context.md tokens or the Output contract.
 Describe layout, responsiveness and output format. Leave nothing for the agent to guess.]
 
+## Code or words
+
+Every method step, rule or check this unit relies on or promises. Read the code before filling a row and cite the line.
+A step the model is only asked to do in a prompt is "words only", however detailed the prompt. Any "words only" row
+goes at the top of the gate report.
+
+| Step or rule | Today | After this unit | Evidence (file:line) |
+| ------------ | ----- | --------------- | -------------------- |
+| [step] | built in code / partly / words only | [same values] | [path:line] |
+
 ## Implementation
 
 ### [Component / sub-section name]
@@ -38,5 +48,6 @@ Describe layout, responsiveness and output format. Leave nothing for the agent t
 - [ ] [Specific condition two]
 - [ ] The verify command from architecture.md passes (paste its output)
 - [ ] No invariant from architecture.md was broken
+- [ ] Every row of the Code or words table is true of the built code (re-read the cited lines)
 - [ ] [Type checks from the type add-on in context/kit/, e.g. responsive at mobile and desktop / evals not worse
       than the previous version / pytest green]

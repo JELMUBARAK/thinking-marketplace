@@ -26,4 +26,12 @@ Approved at STEPS.md Step 8 on: [date]. No code is written before this date.
 | 02 | [name] | [what it produces] | 01 | not started |
 | 03 | [name] | [what it produces] | 01, 02 | not started |
 
+## Code or words
+
+Every method step the product promises, and whether code makes it happen. Read the code before filling a row.
+
+| Step | Today | Moved into code by | Or why code cannot apply |
+| ---- | ----- | ------------------ | ------------------------ |
+| [step] | built in code / partly / words only | [unit] | [reason] |
+
 Status values: `not started`, `spec written`, `spec approved`, `in progress`, `verifying`, `complete`.
