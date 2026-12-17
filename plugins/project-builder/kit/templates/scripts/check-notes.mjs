@@ -1,5 +1,7 @@
-// Checks that the project notes agree with each other, and counts the lapses per unit (project-kit 1.4).
+// Checks that the project notes agree with each other, and counts the lapses per unit (project-kit 1.7).
 // Run: node scripts/check-notes.mjs, at every unit close. Add it to the verify command so CI runs it too.
+// Tests: node --test scripts/check-notes.test.mjs
+// Unit IDs are plain (01, 08b) or carry a stage prefix (V0-01, V1-12, V0-08b); a project uses one format.
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -15,6 +17,10 @@ const ACTIVE = ["in progress", "verifying"];
 const FIX_TYPE = /^(script|test|hook|rule|none \(.+\))$/;
 const CHECK_TYPES = ["script", "test", "hook"];
 const LAPSE_HEADER = ["Date", "Unit", "Lapse", "Caught by", "Cause", "Fix", "Fix type"].join("|");
+/** A unit ID: two digits and an optional letter, after an optional stage prefix such as V0-. */
+const ID = String.raw`(?:V\d+-)?\d{2}[a-z]?`;
+/** A Code or words cell that holds nothing. */
+const BLANK = /^(|-|–|—)$/;
 
 /** The lines under a `## ` heading, up to the next one; null when the heading is missing. */
 function section(text, heading) {
@@ -44,7 +50,7 @@ function planUnits(plan, specFiles, problems) {
     if (!row || isDivider(row) || row[0] === "#") continue;
     const [id] = row;
     const status = row.at(-1) ?? "";
-    const depends = (row.at(-2) ?? "").match(/\b\d{2}[a-z]?\b/g) ?? [];
+    const depends = (row.at(-2) ?? "").match(new RegExp(String.raw`(?<![\w-])${ID}\b`, "g")) ?? [];
     units.push({ id, status, depends });
     if (!STATUSES.includes(status)) problems.push(`${PLAN}: unit ${id} has the unknown status "${status}"`);
     // By number only: the Unit cell may be a display name rather than the file's slug.
@@ -65,7 +71,9 @@ const unitPattern = (id) => new RegExp(`(?<![\\w.$-])${id}(?![\\w-]|\\.\\d)`);
 
 /** Dates and clock times are not unit ids; a branch such as feat/03-name names its unit. */
 const withoutNoise = (text) =>
-  text.replace(/\d{4}-\d{2}-\d{2}|\b\d{1,2}:\d{2}\b/g, " ").replace(/\bfeat\/(\d{2}[a-z]?)-[\w-]+/g, " $1 ");
+  text
+    .replace(/\d{4}-\d{2}-\d{2}|\b\d{1,2}:\d{2}\b/g, " ")
+    .replace(new RegExp(String.raw`\bfeat\/(${ID})-[\w-]+`, "g"), " $1 ");
 
 /** Next Up names every unfinished unit by number, in an order that respects the plan's dependencies. */
 function checkNextUp(tracker, units, problems) {
@@ -113,10 +121,32 @@ function checkResume(tracker, units, problems) {
     return;
   }
   // Both ends of a range such as 09c-09h are units.
-  const next = withoutNoise(parts[1].split(/\n\s*\n/)[0]).replace(/\b(\d{2}[a-z]?)-(?=\d{2}[a-z]?\b)/g, "$1 ");
+  const next = withoutNoise(parts[1].split(/\n\s*\n/)[0]).replace(
+    new RegExp(String.raw`(?<![\w-])(${ID})-(?=${ID}\b)`, "g"),
+    "$1 ",
+  );
   for (const { id, status } of units) {
     if (status === "complete" && unitPattern(id).test(next)) {
       problems.push(`${TRACKER}: **Next:** names unit ${id}, which the build plan marks complete`);
+    }
+  }
+}
+
+/**
+ * The build plan's Code or words table: a "built in code" row names its removal test, a "partly" row names what
+ * measures the model's part. Columns are found by their header, so a table without the column fails those rows.
+ */
+function checkCodeOrWords(plan, problems) {
+  const rows = (section(plan, "Code or words") ?? []).map(cells).filter((row) => row && !isDivider(row));
+  if (rows.length === 0) return;
+  const [header, ...body] = rows;
+  const column = (start) => header.findIndex((cell) => cell.toLowerCase().startsWith(start));
+  const today = column("today");
+  const needs = { "built in code": [column("removal test"), "removal test"], partly: [column("what measures"), "measure"] };
+  for (const row of body) {
+    const [index, what] = needs[(row[today] ?? "").toLowerCase()] ?? [];
+    if (what && BLANK.test(row[index] ?? "")) {
+      problems.push(`${PLAN}: Code or words row "${row[0]}" is "${row[today]}" but its ${what} cell is empty`);
     }
   }
 }
@@ -181,6 +211,7 @@ export function checkNotes({ tracker, plan, lapses, specFiles }) {
   /** @type {string[]} */
   const problems = [];
   const units = planUnits(plan, specFiles, problems);
+  checkCodeOrWords(plan, problems);
   checkResume(tracker, units, problems);
   checkNextUp(tracker, units, problems);
   const rows = lapseRows(lapses, problems);

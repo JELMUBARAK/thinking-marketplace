@@ -69,6 +69,24 @@ The exact shape of everything the project outputs. The agent never invents a for
 | [e.g. Run record] | [scripts, me] | [e.g. JSON, schema in references/] | [path] |
 | [e.g. CLI output] | [terminal] | [e.g. one line per item, exit code 0/1] | [snippet] |
 
+### Answer states (products that answer through a model)
+
+Every state an answer can end in, and what the user sees for each. The agent never invents a state.
+
+| State | When | What the user sees |
+| ----- | ---- | ------------------ |
+| [e.g. answered] | [condition] | [format] |
+| [e.g. partial] | [condition] | [format] |
+| [e.g. not covered] | [condition] | [format] |
+| [e.g. error] | [condition] | [one line: what failed, what to do next] |
+
+### Allowed and not allowed (products that answer through a model)
+
+| Allowed | Not allowed |
+| ------- | ----------- |
+| [e.g. Report what a source says, with the quote] | [e.g. Give its own recommendation] |
+| [e.g. Say "not covered"] | [e.g. Fill a gap from general knowledge] |
+
 ### Style Rules
 
 - [e.g. Lead with the answer; keep detail behind "More"]

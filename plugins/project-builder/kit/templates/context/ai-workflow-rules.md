@@ -64,8 +64,10 @@ Update the relevant context file whenever implementation changes:
 
 1. The unit works from end to end within its defined scope.
 2. The verify command in `architecture.md` passes. Report its real output.
-3. Every item in the spec's "Verify when done" list is checked.
+3. Every item in the spec's "Verify when done" list is checked, and each removal test was run and reported by name.
 4. No invariant in `architecture.md` was broken.
 5. `progress-tracker.md` shows the completed work and an updated **Resume here** line.
 6. The unit's lapses are in `context/lapses.md` and `node scripts/check-notes.mjs` passes.
 7. The user has approved at the unit's final GATE.
+8. If this was a stage's acceptance unit: every bar is reported with its real number, and the next stage is not
+   planned until the user approves.

@@ -17,6 +17,17 @@ has a clear answer. Push back when an answer is vague or you see a problem.
 Do not suggest code yet. When done, write the answers into context/_planning-notes.md.
 ```
 
+## Idea conversation from a roadmap (Step 1)
+
+```
+I have a written roadmap for this project: [path or pasted text].
+Read it and map it to the project-kit Readiness checklist. Show me the map: each item marked
+answered, proposed (a default nobody confirmed) or open, with the roadmap text you relied on.
+Then ask me only about the proposed and open items, one at a time. Push back where the roadmap
+contradicts itself. Do not suggest code yet. When done, write the answers into
+context/_planning-notes.md. The roadmap is an input only: after Step 8 it is frozen.
+```
+
 ## project-overview.md (Step 2)
 
 ```
@@ -72,6 +83,21 @@ split-work concerns and protected files for this project and type. Keep the gate
 the when-stuck rule exactly as written. Write direct, imperative rules.
 ```
 
+## Conflict check (Step 7b)
+
+Run this in a fresh session or sub-agent that has not seen the planning conversation.
+
+```
+Read CLAUDE.md, every file in context/ and context/_planning-notes.md. Do not write code and do not
+fix anything. List, with file and line for each:
+1. Contradictions between files (two statements that cannot both be true).
+2. Any number (threshold, budget, size, acceptance bar) defined in more than one place.
+3. Promises in project-overview.md with no home in architecture.md.
+4. Dependencies that point forward (something used before the thing that builds it).
+5. Anything a builder would have to guess.
+Order the list by how much damage each would do if built as written.
+```
+
 ## Build plan (Step 8)
 
 ```
@@ -79,7 +105,11 @@ Using project-overview.md and architecture.md, break the build into units for
 context/specs/00-build-plan.md. Each unit: one visible result, one system boundary,
 one session, dependencies installed just in time. Merge units that are always done together
 and units with no result of their own. Order: dependencies first, security before features,
-backend before UI wiring, shells before real data. Output the units table.
+backend before UI wiring, shells before real data, the budget guard before any paid call.
+If the project has stages, plan only the current stage to unit level and end it with an acceptance
+unit. Split any unit that crosses two boundaries or needs more than about eight verify items.
+Output the stages table, the units table and the Code or words table with a removal test for
+every code row and a measure for every partly row.
 ```
 
 ## Unit spec (Step 9a)
