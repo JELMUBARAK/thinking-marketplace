@@ -1,7 +1,9 @@
 # UI Context
 
 Use **Part A** if the project has a visual UI. Use **Part B** if it has no UI (skills, pipelines, CLI tools).
-Some projects need both (for example a skill that renders HTML cards). Delete whichever part you don't use.
+Some projects need both (for example a skill that renders HTML cards). A product that answers through a model always
+keeps Part B's **Answer states** and **Allowed and not allowed** tables, with or without a UI. Delete whatever else
+you don't use.
 
 ---
 

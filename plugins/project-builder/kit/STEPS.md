@@ -29,7 +29,8 @@ Silence, "looks interesting" or a question is **not** approval.
 - Agree on the project **name** and **type** (`web-app`, `claude-plugin`, `ai-pipeline` or `python-tool`).
   A project can combine types (for example a web app with an AI pipeline). If so, use every type that applies.
 - Agree on the **unit ID format**: plain numbers (`01`, `02`) or, for a project built in stages, a stage prefix
-  (`V0-01`, `V1-01`). Run `node scripts/check-notes.mjs` on the empty templates to confirm it accepts the format chosen.
+  (`V0-01`, `V1-01`). The notes check accepts both; its tests cover each (`node --test scripts/check-notes.test.mjs`
+  in the project, or `templates/scripts/` in project-kit). Any other format needs the check changed first.
 - Create the project folder and run `git init`.
 - Copy from project-kit into the project:
   - `templates/CLAUDE.md` → project root (rename to `AGENTS.md` if the agent or framework uses that name)
@@ -131,7 +132,8 @@ Silence, "looks interesting" or a question is **not** approval.
 ### Step 9: Unit loop (repeat for every unit in the build plan)
 
 **9a. Spec.** Write `context/specs/NN-unit-name.md` from `_spec-template.md`. If anything is unclear,
-ask before writing. Fill its **Code or words** table from the code (cite file:line), and put any step that stays words
+ask before writing. Fill its **Code or words** table from the code: cite file:line for what exists today; for code this
+unit will add, name the planned file, and add the line at 9c once it is built. Put any step that stays words
 only or partly at the top of the gate report. Repeat the size check from Step 8: if the spec has grown past it, stop
 and split the unit in the build plan first.
 **GATE**
@@ -141,7 +143,7 @@ Build **exactly** what the spec says. Nothing more, nothing less, and no "while 
 
 **9c. Verify.** Run the **verify command** from `architecture.md`. Tick every item in the spec's
 "Verify when done" list. Report each item as passed or failed, with the real output for any failure. Run each removal
-test named in the spec and report it by name.
+test named in the spec and report it by name. Fill in the file:line for code that 9a named as planned.
 
 **9d. User check.** **GATE.** The user tries it and confirms.
 
@@ -154,10 +156,12 @@ test named in the spec and report it by name.
   fallen over three units, say so plainly.
 - Commit on the unit's own branch `feat/NN-unit-name`. **Push or merge only when the user asks.**
 
-**9f. Stage acceptance.** The last unit of a stage is its acceptance unit. It builds nothing. It runs the stage's
-acceptance checks as the architecture defines them and reports every bar as met or missed, with the real numbers.
-A missed bar is fixed through ordinary units, then acceptance is run again. **GATE.** The next stage is planned
-(back to Step 8) only after this gate is passed.
+**9f. Stage acceptance.** The last unit of a stage is its acceptance unit. It builds nothing, so it replaces 9b and
+9c with this step and comes **before** 9d and 9e. It runs the stage's acceptance checks as the architecture defines
+them and reports every bar as met or missed, with the real numbers. A missed bar is fixed through ordinary units
+(added to the plan and to Next Up before it), while the acceptance unit stays open; then acceptance is run again.
+**GATE.** The acceptance unit is closed at 9e only when every bar is met, and the next stage is planned (back to
+Step 8) only after that.
 
 ### Step 10: When something is wrong or Claude is stuck
 1. Use the correction prompt. Name the element, then write `Expected: <spec>` and `Current: <built>`, and fix only that.

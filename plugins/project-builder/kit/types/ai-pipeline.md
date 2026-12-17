@@ -33,8 +33,10 @@ Use this for multi-stage AI pipelines, research engines and experiments (like an
   result. A person may see it only to write it and to judge answers.
 - **A used held-out set is spent.** After a failed acceptance run it joins the practice set and a new held-out set
   is written.
-- **Guard against answering less.** Track refusals and withheld answers beside accuracy, so the pipeline cannot
-  score well by answering fewer questions.
+- **Guard against answering less.** Track refusals and withheld answers beside accuracy, and give them a bar in the
+  acceptance table: a refusal on a question the data can answer counts as a failure (or set a minimum share of
+  answerable questions answered). A refusal on a question the data cannot answer is correct. Reporting the count is
+  not enough: without a bar, the pipeline can score well by answering fewer questions.
 - **One acceptance table.** Every bar lives in one table in `architecture.md`; specs refer to it.
 - Results on material the author wrote prove the mechanism, not real-world performance. Say which one a stage proves.
 
@@ -50,5 +52,5 @@ Use this for multi-stage AI pipelines, research engines and experiments (like an
 - [ ] Test-set score reported with cost and time
 - [ ] Run record matches the schema
 - [ ] No hidden data leaked into any stage that must not see it
-- [ ] Refusals and withheld answers reported beside the score
+- [ ] Refusals and withheld answers reported beside the score, and within their bar
 - [ ] No stop condition was hit (list them, each with its count)
